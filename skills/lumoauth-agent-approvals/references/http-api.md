@@ -39,7 +39,7 @@ curl -X POST https://app.lumoauth.dev/orgs/acme-corp/api/v1/jit/task \
 | Body field | Notes |
 |---|---|
 | `name`, `type` | Optional labels. Reviewers see them |
-| `parent_task_id` | Optional, for nested tasks |
+| `parent_task_id` | Optional. The `task_id` of an open task of the organization, for a task that is one step of that task. Any other value gets `400 invalid_request`. A chain holds at most 5 tasks. The new task expires no later than its parent and is terminated when the parent ends |
 | `on_behalf_of` | Optional email of the user that the task acts for. Needs **May act on behalf of users** on the agent. Not needed when the agent authenticates with a delegation token: the user is read from the token |
 
 ```json
