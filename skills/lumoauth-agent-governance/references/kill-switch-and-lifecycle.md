@@ -19,8 +19,8 @@ Paths are under `{base}/orgs/{orgId}/api/v1/admin`. `lumo api` resolves a path s
 
 | Action | Admin API | CLI | Portal (row menu **⋯** on **AI Agents → Agents**) |
 |---|---|---|---|
-| Suspend | `POST /agents/{agentId}/disable` | `lumo api POST /agents/{agentId}/disable` | not offered |
-| Deactivate | `POST /agents/{agentId}/deactivate` | `lumo agents disable {agentId}` | not offered |
+| Suspend | `POST /agents/{agentId}/disable` | `lumo api POST /agents/{agentId}/disable` | **Suspend** (active agents; also a button on the agent's page) |
+| Deactivate | `POST /agents/{agentId}/deactivate` | `lumo api POST /agents/{agentId}/deactivate` | not offered |
 | Revoke | `PATCH /agents/{agentId}` with `{"status": "revoked"}` | `lumo api PATCH /agents/{agentId} --data '{"status":"revoked"}'` | **Revoke** |
 | Reactivate | `POST /agents/{agentId}/enable` or `POST /agents/{agentId}/activate` | `lumo agents enable {agentId}` | **Reactivate** (suspended or inactive agents) |
 | Delete | `DELETE /agents/{agentId}` | `lumo agents delete {agentId}` | **Delete** |

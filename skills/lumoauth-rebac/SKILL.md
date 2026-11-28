@@ -36,7 +36,7 @@ Do not use this skill for:
 - Choosing between the models: use `lumoauth-authorization`.
 - AI agents as the subject of a relationship (`agent:<agent id>`) and per-tool grants for MCP servers: use `lumoauth-agent-identity` and `lumoauth-mcp-server`.
 
-**Read this limit before you design anything.** LumoAuth exposes `check` and `expand` through the API and the SDKs. It has no API, SDK method or CLI command that writes or deletes a relation tuple or a namespace. Administrators create them in the portal. An application therefore cannot record "Alice shared this document with Bob" in LumoAuth at run time. Use LumoAuth relationships for structure that administrators manage (teams, projects, folders, tenant-level resources). When end users create relationships at run time, keep those in the application's own database and check them there. Tell the user this before you write code.
+**Read this limit before you design anything.** LumoAuth exposes `check` and `expand` through the API and the SDKs. It has no API, SDK method or CLI command that writes or deletes a relation tuple or a namespace. Administrators create them in the portal. The one exception is the per-tool grants of agents on MCP servers, which the Admin API writes (see `lumoauth-mcp-server`). An application therefore cannot record "Alice shared this document with Bob" in LumoAuth at run time. Use LumoAuth relationships for structure that administrators manage (teams, projects, folders, tenant-level resources). When end users create relationships at run time, keep those in the application's own database and check them there. Tell the user this before you write code.
 
 ## Before you start
 

@@ -85,8 +85,8 @@ Choose the action with the user:
 
 | Goal | Status after | Reversible | Portal | CLI or Admin API |
 |---|---|---|---|---|
-| Pause while you investigate | `suspended` | yes | no portal action | `lumo api POST /agents/{agentId}/disable` |
-| Take out of service | `inactive` | yes | no portal action (the dormancy job also sets it) | `lumo agents disable {agentId}` |
+| Pause while you investigate | `suspended` | yes | row menu **⋯ → Suspend**, or **Suspend** on the agent's page | `lumo api POST /agents/{agentId}/disable` |
+| Take out of service | `inactive` | yes | no portal action (the dormancy job also sets it) | `lumo api POST /agents/{agentId}/deactivate` |
 | Retire for good | `revoked` | **no** | row menu **⋯ → Revoke** | `lumo api PATCH /agents/{agentId} --data '{"status":"revoked"}'` |
 | Remove the record | deleted | no | row menu **⋯ → Delete** | `lumo agents delete {agentId}` |
 | Bring back | `active` | | row menu **⋯ → Reactivate** | `lumo agents enable {agentId}` |
@@ -210,7 +210,7 @@ Then connect the tracing backend so the audit log shows an **Open trace** link. 
 | The agent works again but its integrations fail after **Reactivate** | Reactivation does not restore tokens, vault grants, approvals or gateway keys | Let the agent obtain new tokens; reconnect vault connections |
 | All agents fail with `access_policy_denied` after a new rule | The rule applies to all agents and one condition fails for them | Read `reason`; **Disable** the rule from its actions menu; narrow it |
 | `policy_evaluation_error` | A rule exists but could not be evaluated. Evaluation fails closed | Fix or disable the rule |
-| `lumo agents disable` was expected to suspend | `disable` sets `inactive`; the suspend action is `POST /agents/{agentId}/disable` on the Admin API | Both stop the agent and revoke its tokens. Use the API call when the status must read `suspended` |
+| `lumo agents disable` was expected to suspend | In `lumo` 1.2.0, `disable` sets `inactive`; the suspend action is `POST /agents/{agentId}/disable` on the Admin API | Both stop the agent and revoke its tokens. Use `lumo api POST /agents/{agentId}/disable` when the status must read `suspended` |
 | `lumo agents token --ttl 86400` is refused with 400 | Above 3600 seconds needs `--resource` | Bind the token to an MCP server or shorten it |
 | An agent was deactivated without anyone acting | The dormancy job moved an unused agent to `inactive` | **Reactivate** it if it is still needed, or revoke it |
 | No **Create stream** button | The user holds `agents.view` but not `settings.manage` | Grant the permission through a role |

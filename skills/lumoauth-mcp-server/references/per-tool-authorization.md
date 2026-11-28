@@ -31,17 +31,42 @@ Each step changes the organization. Show the user what you are about to do.
 
 ## Grant access
 
-**Every tool is denied until a grant exists.** A grant is a relationship with the relation `invoke`. In the portal open **Relationships**. Under **Namespaces**, create the namespace that you need with the relation `invoke`. Under **Tuples**, add one relationship for each grant:
+**Every tool is denied until a grant exists.** A grant is a relationship with the relation `invoke`, on one tool or on the whole server.
+
+**For an agent, use the Admin API.** It needs an organization API key with the scope `admin:agents:write` (`admin:agents:read` to list). Show the user the request before you send it: it changes the organization.
+
+```bash
+# Set the tools that one agent may call on one server. The body REPLACES
+# the agent's grants on this server: send the complete list.
+curl -s -X PUT "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/mcp/servers/mcp_0123456789abcdef01234567/grants/agt_0123456789abcdef" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "tools": ["list_invoices", "refund"] }'
+
+# List the grants on the server (add ?agent_id=agt_... for one agent).
+curl -s "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/mcp/servers/mcp_0123456789abcdef01234567/grants" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY"
+
+# Remove every grant of the agent on the server.
+curl -s -X DELETE "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/mcp/servers/mcp_0123456789abcdef01234567/grants/agt_0123456789abcdef" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY"
+```
+
+- The body has `tools` (tool names as the server lists them, at most 200) and `all_tools` (`true` allows every tool, also tools that the server adds later; default `false`). A field that is left out counts as empty: `{"all_tools": true}` also removes the tools granted one by one. A body with neither field answers `400`.
+- The answer is `{"data": {"agent_id", "server_id", "all_tools", "tools", "added", "removed"}}`: the grants after the change and what changed.
+- `404 not_found` means an unknown server id or agent id. `403 feature_not_in_plan` means that the organization's plan does not include relationship grants; removing grants always works.
+- The path uses the registered server id (`mcp_...`), not the Resource URI.
+- A tool name may not contain `/`, `:`, `#` or `*`. The SDKs accept at most 80 characters, and the server id and the tool name together must fit 99 characters.
+- Availability of relationship grants depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix). Without the feature, every tool is denied.
+
+**For a user, add the relationship in the portal.** The Admin API routes above take agents only. In the portal open **Relationships**. Under **Namespaces**, create the namespace that you need with the relation `invoke`. Under **Tuples**, add one relationship for each grant:
 
 | To grant | Object namespace | Object ID | Relation | Subject |
 |---|---|---|---|---|
-| Every tool on the server | `mcp_server` | `mcp_0123456789abcdef01234567` | `invoke` | `user` and the user's id, or `agent` and the agent's id |
-| One tool | `mcp_tool` | `mcp_0123456789abcdef01234567/refund` | `invoke` | `user` and the user's id, or `agent` and the agent's id |
+| Every tool on the server | `mcp_server` | `mcp_0123456789abcdef01234567` | `invoke` | `user` and the user's id |
+| One tool | `mcp_tool` | `mcp_0123456789abcdef01234567/refund` | `invoke` | `user` and the user's id |
 
-- The object ID uses the registered server id, not the Resource URI.
-- A tool name may not contain `/`, `:`, `#` or `*`. The SDKs accept at most 80 characters, and the server id and the tool name together must fit 99 characters.
-- Availability of relationship grants depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix). Without the feature, every tool is denied.
-- `lumoauth-rebac` covers namespaces and tuples through the API and the SDKs.
+An agent's grants that the Admin API wrote appear in the same **Tuples** list, as `mcp_tool:<server id>/<tool>#invoke@agent:<agent id>` and `mcp_server:<server id>#invoke@agent:<agent id>`. `lumoauth-rebac` covers checking and expanding relationships through the API and the SDKs.
 
 ## The HTTP calls
 

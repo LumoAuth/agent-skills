@@ -54,7 +54,7 @@ the choice between client types, use `lumoauth-oauth-oidc`.
 | `lumo agents update <agent-id>` | yes | `--name`, `--description`, `--capabilities <cap,...>`, key lifetime flags (they change the expiry of the current API key) |
 | `lumo agents delete <agent-id>` | yes | |
 | `lumo agents enable <agent-id>` | yes | Activates the agent |
-| `lumo agents disable <agent-id>` | yes | Deactivates the agent |
+| `lumo agents disable <agent-id>` | yes | In `lumo` 1.2.0 it deactivates the agent (status `inactive`, not `suspended`). Check `lumo agents disable --help` for the installed version |
 | `lumo agents rotate-credentials <agent-id>` | yes | Issues a new API key or client secret. The current one stops working at once. Key lifetime flags apply to the new key |
 | `lumo agents token <agent-id>` | yes | Mints a bearer token for the agent: `--ttl <seconds>`, `--scopes <cap,...>` (narrows the token), `--resource <resource URI>` (binds the token to a registered MCP server) |
 

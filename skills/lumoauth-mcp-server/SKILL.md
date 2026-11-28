@@ -239,7 +239,7 @@ A valid token proves that the caller may reach the server. For a decision per to
 2. Edit the MCP server and select that application under **Per-tool authorization**.
 3. Set `LUMOAUTH_MCP_CLIENT_ID` and `LUMOAUTH_MCP_CLIENT_SECRET` on the server, then restart it.
 4. Switch the policy on: FastMCP `FastMCP("Invoices", auth=auth, middleware=[auth.tool_policy()])` with `auth = LumoAuthProvider()`; `@lumoauth/mcp` `auth.secureTools(server)` (the policy is on when both variables are set); the proxy switches it on when both variables are set.
-5. Grant access. **Every tool is denied until a grant exists**, so an empty list of tools is the expected first result.
+5. Grant access. **Every tool is denied until a grant exists**, so an empty list of tools is the expected first result. For an agent, `PUT /orgs/{orgId}/api/v1/admin/mcp/servers/{serverId}/grants/{agentId}` with `{"tools": [...]}` sets the tools that it may call (API key scope `admin:agents:write`).
 
 Read [references/per-tool-authorization.md](references/per-tool-authorization.md) for the grants, the SDK call `mcp.authorizeTool` in each language and the raw HTTP request.
 
