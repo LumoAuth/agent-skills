@@ -113,7 +113,8 @@ Show the tool and the arguments, wait for the user to agree, then call the tool.
 | New user | `create_user` (`email`, optional `name`, `roles`, `groups`), then `send_password_reset` (`userId`). A tool cannot set a password: the user chooses one from the email |
 | Give a user a role | `list_roles` to find the role id, then `add_user_role` (`userId`, `roleId`) |
 | New role | `list_permissions`, `create_role` (`name`), then `add_role_permissions` (`roleId`, `permissionIds`) |
-| New application | `create_application` (`name`, `redirectUris`, `isConfidential`). Use `isConfidential: false` for a single-page or native app |
+| New application | `create_application` (`name`, `redirectUris`, `isConfidential`). Use `isConfidential: false` for a single-page or native app, and add its origin to `allowedOrigins` when it calls LumoAuth from the browser |
+| Application settings | `update_application` with the fields to change: `postLogoutRedirectUris`, `frontchannelLogoutUri`, `backchannelLogoutUri`, `accessTokenFormat`, and the security settings `tokenEndpointAuthMethod`, `jwks` or `jwksUri`, `fapiMode`, `requirePar`, `dpopBoundAccessTokens`, the attestation fields and `tokenExchangeEnabled`. `null` clears an address or the keys. The server judges the settings together, as the portal does: read the application first and read the message of a refusal |
 | New AI agent | `create_agent` (`name`, `identityType`, `capabilities`). Prefer `workload` or `private_key_jwt`: they need no shared secret. A `workload` agent also needs `workloadIdentityProvider` (for example `github`) and `workloadIdentity` or `workloadIdentityConfig` (for example `{"repository": "acme/reports", "ref": "refs/heads/main"}`); a `private_key_jwt` agent needs `jwksUri`. A budget goes in `budgetPolicy`, for example `{"max_api_calls_per_day": 1000}` |
 | Register an MCP server | `create_mcp_server` (`name`, `resource_uri`, `scopes_supported`). The resource URI is the address that clients connect to |
 | New webhook | `create_webhook` (`url`, `events`). The URL must be reachable from the internet |
@@ -125,9 +126,11 @@ it shows only the tools that the connection may use.
 
 ### 5. Store a new secret at once
 
-`create_application` (confidential), `rotate_application_secret`, `create_agent` (identity
-type `api_key` or `client_secret`), `rotate_agent_credentials` and `create_webhook` return
-a secret that is shown once.
+`create_application` (confidential, with a client secret method), `rotate_application_secret`,
+`create_agent` (identity type `api_key` or `client_secret`), `rotate_agent_credentials` and
+`create_webhook` return a secret that is shown once. An application that authenticates with
+a key (`private_key_jwt`, or a `fapiMode` profile) gets no secret, and its secret cannot be
+rotated.
 
 - Write the secret to the place where the app reads it, for example `.env.local`, and
   check that the file is ignored by git. Never commit it and never put it in browser or
@@ -156,8 +159,10 @@ for another way.
 
 - Passwords, temporary access codes, MFA resets, marking an email address as verified,
   linked identities, and a change of a user's email address.
-- Sign-in settings, security settings, the MFA policy, social sign-in providers,
-  enterprise SSO connections and email templates. Settings and providers can be read.
+- The organization's sign-in settings and security settings, the MFA policy, social
+  sign-in providers, enterprise SSO connections and email templates. Settings and
+  providers can be read. (The settings of one application are changed with
+  `update_application`.)
 - Billing, signing keys, custom domains, branding and data requests.
 - Admin API keys. A script or a CI job needs one: see `lumoauth-admin-api`.
 
