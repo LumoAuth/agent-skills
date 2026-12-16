@@ -4,7 +4,7 @@ description: >-
   Manages a LumoAuth organization from a coding agent through the LumoAuth MCP server
   (`https://app.lumoauth.dev/mcp`, EU `https://eu.app.lumoauth.dev/mcp`). Covers connecting
   the server in Claude Code, Claude, Codex, Cursor, VS Code and opencode, the sign-in and
-  the "Choose the access" page (`manage:<area>:read` and `manage:<area>:write` scopes), the
+  the "Choose what this application may do" page (`manage:<area>:read` and `manage:<area>:write` scopes), the
   `whoami` tool, and the tools for users, groups, roles, permissions, applications (OAuth
   clients), AI agents, MCP servers, webhooks, sessions, access policies and audit logs
   (`list_users`, `create_user`, `create_application`, `create_agent`, `create_mcp_server`,
@@ -82,7 +82,8 @@ The browser then shows three pages. You cannot complete them for the user.
 
 1. **Choose your organization**: the user enters the organization slug.
 2. **Sign in**: the organization's own sign-in page, with its MFA rules.
-3. **Choose the access**: per area, **None**, **Read** or **Read and change**.
+3. **Choose what this application may do**: per area, **None**, **Read** or **Read and change**.
+   When an application asks to change several areas, they start with **Read**.
 
 Tell the user which areas the task needs before they choose. Ask for **Read** for lookups
 and for **Read and change** only in the areas that the task changes. Example: "create an

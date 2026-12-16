@@ -172,8 +172,9 @@ One approval yields one token. `expires_in` never passes the end of the task.
 | 403 | `access_denied` | The task or request belongs to another agent, or the agent may not act for users |
 | 403 | `insufficient_scope` | A narrowed agent token asked for, or tried to redeem, a permission outside its scope |
 | 403 | `jit_principal_not_allowed` | A JIT token acted on a task that is not its own |
-| 403 | `authorization_pending` | Token exchange before the request was approved. `error_description` carries the status |
-| 403 | `request_not_redeemable` | The approval can no longer become a token: exchanged too late, task completed or suspended, agent or organization inactive, or the on-behalf-of user deactivated. Request again |
+| 403 | `authorization_pending` | Token exchange while the request still waits for a decision. Keep polling |
+| 403 | `access_denied` with `status: "denied"` | Token exchange after the request was denied. `agent_message` holds the reviewer's text for the agent, or null. Final: stop polling |
+| 403 | `request_not_redeemable` | The approval can no longer become a token: expired, already exchanged, revoked, exchanged too late, task completed or suspended, agent or organization inactive, or the on-behalf-of user deactivated. Request again |
 | 404 | `request_not_found`, `task_not_found` | Unknown id in this organization |
 | 429 | `rate_limit_exceeded` | Too many calls. Honour `Retry-After` when present |
 | 429 | `budget_exceeded` with "Agent budget exceeded" | The agent's budget policy is spent. `Retry-After` gives the seconds until the spent window ends |
