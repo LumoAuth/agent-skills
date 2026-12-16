@@ -4,7 +4,7 @@ Open this file when a sign-in fails. Start with the three checks below, then fin
 
 ## First checks
 
-1. Run a clean sign-in. In the portal open **Test login** (under **Applications & developer tools**) and click **Start test login**. When this works, the organization is configured correctly and the fault is in the app's request.
+1. Run a clean sign-in. In the portal open **Test login** (under **Applications**) and click **Start test login**. When this works, the organization is configured correctly and the fault is in the app's request.
 2. Read the audit log. Open **Security → Audit logs** and filter by the user or by status. A failed attempt is recorded with a reason that the login page never shows. With the CLI: `lumo logs list --help` lists the filters.
 3. Compare the issuer. Decode the token in the portal's **JWT inspector** and compare its `iss` with the issuer on **Endpoints & metadata**. They must be equal, including the region host and the organization slug.
 

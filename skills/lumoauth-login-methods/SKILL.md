@@ -207,7 +207,7 @@ Read [references/custom-login-ui.md](references/custom-login-ui.md) only when th
 
 1. Read the settings back: `lumo settings get branding -o json` and `lumo api GET /social-providers/google`. The provider shows `"enabled": true` and the generated `callbackUrl`. The client secret is never returned.
 2. Open `{base}/orgs/{orgId}/login` in a private browser window. Check that the expected options appear: the email step, the magic link button, one button per provider.
-3. In the portal, open **Test login** (under **Applications & developer tools**) and click **Start test login** to run a full sign-in.
+3. In the portal, open **Test login** (under **Applications**) and click **Start test login** to run a full sign-in.
 4. Sign in once with each new method. For a social provider, check that the provider's consent page names the right app and that the browser returns to the app signed in.
 5. Check **Security → Audit logs** for the sign-in event.
 
