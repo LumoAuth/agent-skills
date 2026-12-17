@@ -22,7 +22,7 @@ Packages of the generated clients:
 |---|---|---|
 | TypeScript | `@lumoauth/api-client` | npm |
 | Python | `lumoauth-api-client` (import name `lumoauth_api_client`) | PyPI |
-| Go | `github.com/lumoauth/api-clients/go` (package `lumoauthclient`) | Go module proxy |
+| Go | `github.com/lumoauth/api-clients/go/v2` (package `lumoauthclient`) | Go module proxy |
 | Java | `io.lumoauth:lumoauth-api-client` | Maven Central |
 | C# | `LumoAuth.ApiClient` | NuGet |
 | Ruby | `lumoauth_api_client` | RubyGems |
@@ -185,10 +185,10 @@ the package. For the rest of the Python SDK use `lumoauth-python`.
 The Python methods take only the declared parameters. For pagination and for bodies that
 the method does not declare, use `lumoauth_admin.py` from `http-clients.md`.
 
-## Go: `github.com/lumoauth/api-clients/go`
+## Go: `github.com/lumoauth/api-clients/go/v2`
 
 ```bash
-go get github.com/lumoauth/api-clients/go
+go get github.com/lumoauth/api-clients/go/v2
 ```
 
 ```go
@@ -199,7 +199,7 @@ import (
 	"fmt"
 	"os"
 
-	lumoauthclient "github.com/lumoauth/api-clients/go"
+	lumoauthclient "github.com/lumoauth/api-clients/go/v2"
 )
 
 func main() {

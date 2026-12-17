@@ -176,7 +176,7 @@ if err := client.Do(ctx, http.MethodGet, path, nil, &page); err != nil {
 `Do(ctx, method, path, body, out)` sends the client's credential and maps errors like every other
 call. `DoRaw` returns the `*http.Response`; close its body. `client.APIConfig(ctx)` returns the
 base URL, one credential header and the HTTP client for the generated client
-`github.com/lumoauth/api-clients/go`. For the Admin API itself use `lumoauth-admin-api`.
+`github.com/lumoauth/api-clients/go/v2`. For the Admin API itself use `lumoauth-admin-api`.
 
 ## Errors
 

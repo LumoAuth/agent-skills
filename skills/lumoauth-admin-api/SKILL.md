@@ -3,7 +3,7 @@ name: lumoauth-admin-api
 description: >-
   Automates a LumoAuth organization through the Admin API
   (`/orgs/{orgId}/api/v1/admin/...`) and the generated API clients (`@lumoauth/api-client`,
-  `lumoauth-api-client`, `github.com/lumoauth/api-clients/go`). Covers API keys (`lmk_`,
+  `lumoauth-api-client`, `github.com/lumoauth/api-clients/go/v2`). Covers API keys (`lmk_`,
   `Authorization: ApiKey` or `X-API-Key`), OAuth tokens with the `admin` or
   `admin:<resource>:<read|write>` scopes, least-privilege scopes and required permissions,
   the resource areas (users, roles, groups, permissions, OAuth clients, agents, MCP servers,
