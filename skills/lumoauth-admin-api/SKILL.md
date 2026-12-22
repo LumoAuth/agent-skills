@@ -237,7 +237,7 @@ Read the HTTP status first, then `error` (the machine code), then `message` and 
 | 404 | `not_found` | Unknown ID, or wrong organization slug | Check both |
 | 409 | `conflict` | The resource exists (duplicate email, slug) | Read or update instead of create |
 | 422 | `validation_error` | Field validation failed; `details` maps field to message | Fix the fields |
-| 429 | `rate_limited`, `rate_limit_exceeded` | Too many requests for this credential | Wait `Retry-After` seconds, then retry |
+| 429 | `rate_limited`, `rate_limit_exceeded` | Too many requests for this credential, or (body has `limit`) the organization used the Admin API requests that its plan includes for the minute or the hour | Wait `Retry-After` seconds, then retry |
 | 5xx | `server_error`, `temporarily_unavailable` | Server-side failure | Retry reads with backoff; see step 6 for writes |
 
 [references/errors-and-limits.md](references/errors-and-limits.md) lists every 403 cause

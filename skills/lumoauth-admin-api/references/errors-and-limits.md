@@ -105,6 +105,23 @@ Content-Type: application/json
 - An organization cannot change the limits. Design the job to stay under them: low
   concurrency, `limit=100` on lists to reduce the number of requests, and a separate API
   key for each independent job.
+- The organization's plan can set a second, smaller limit for the Admin API: a number of
+  requests per minute and per hour for the whole organization. All of its API keys and
+  access tokens count together, so a second credential adds no requests. The refusal is
+  also `429 rate_limited`, with three more members:
+
+```json
+{"error": "rate_limited", "message": "The plan of this organization allows 30 Admin API requests per minute, ...", "status": 429,
+ "limit": "admin_api_requests_per_minute", "included": 30, "upgrade": {"plan": "..."}}
+```
+
+- When the body has `limit`, tell the user which window is spent (`limit`), how many
+  requests the plan includes (`included`) and that a higher plan (`upgrade`) removes the
+  limit. Wait `Retry-After` seconds before the next request. Before a long job, compare its
+  number of requests with the hourly number of the plan and tell the user how long it takes.
+  The numbers are at https://docs.lumoauth.dev/api-reference/rate-limits.
+- The plan also sets how many active API keys the organization can hold. One more is
+  refused with `plan_limit_reached` and `limit: api_keys`; rotating a key always works.
 - Sign-in, token and SCIM endpoints have their own limits; they do not concern an Admin
   API job.
 
