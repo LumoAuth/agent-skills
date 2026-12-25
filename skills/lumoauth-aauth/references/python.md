@@ -10,7 +10,7 @@ pip install 'lumoauth[aauth]'
 
 Python 3.9 or later. The extra installs the `cryptography` package. The client reads
 `LUMOAUTH_URL` and `LUMOAUTH_ORG_ID`; the private key comes from your own variable, here
-`AGENT_PRIVATE_KEY`. Keep the key on the server.
+`LUMOAUTH_AGENT_PRIVATE_KEY`. Keep the key on the server.
 
 Generate the key pair once:
 
@@ -37,7 +37,7 @@ from lumoauth import AAuthClient
 
 AGENT = "https://my-agent.example.com"
 KID = "key-1"
-PRIVATE_PEM = os.environ["AGENT_PRIVATE_KEY"]
+PRIVATE_PEM = os.environ["LUMOAUTH_AGENT_PRIVATE_KEY"]
 
 client = AAuthClient(agent_identifier=AGENT, private_key_pem=PRIVATE_PEM, kid=KID)  # reads LUMOAUTH_URL, LUMOAUTH_ORG_ID
 ISSUER = f"{client.base_url.rstrip('/')}/orgs/{client.org_id}/api/v1"

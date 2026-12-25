@@ -85,11 +85,11 @@ Keep the API key in an environment variable. Show the user every command that ch
 ### 1. Read the current settings
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 lumo settings get branding -o json
 ```
 
-For the EU region, also set `LUMO_BASE_URL=https://eu.app.lumoauth.dev`.
+For the EU region, also set `LUMOAUTH_URL=https://eu.app.lumoauth.dev`.
 
 ### 2. Apply the basic branding
 
@@ -114,7 +114,7 @@ The same with `curl`:
 
 ```bash
 curl -sS -X PATCH "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/settings/branding" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"enabled": true, "primary_color": "#0f766e", "welcome_title": "Welcome to Acme"}'
 ```
@@ -205,7 +205,7 @@ lumo api PUT /email-templates/password_reset --data '{
 }'
 
 # Back to the built-in default
-lumo api DELETE /email-templates/password_reset
+lumo api DELETE /email-templates/password_reset --yes
 ```
 
 Placeholders are flat `{{snake_case}}` names. A link or code placeholder (`{{verify_url}}`, `{{reset_url}}`, `{{accept_url}}`, `{{magic_url}}`, `{{code}}`) may appear as text or as the whole `href` of a link, never inside another address. Scripts and inline event handlers are refused. A template can have a version for one language (`locale`) and for one application (`client_id`). Read [references/email-templates.md](references/email-templates.md) for the variables of each type, the variants and the preview call.

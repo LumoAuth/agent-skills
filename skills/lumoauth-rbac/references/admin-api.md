@@ -21,7 +21,7 @@ Use these routes when the task must use HTTP instead of the `lumo` CLI, for exam
 
 ```bash
 curl -s -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/permissions" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"name":"Edit reports","slug":"reports.edit","resource":"reports","action":"edit"}'
 ```
@@ -47,12 +47,12 @@ Answers: `201` with `data` (the permission, including its numeric `id`), `400` f
 
 ```bash
 curl -s -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/roles" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"name":"Editor","description":"Read and edit reports","permissions":["reports.view","reports.edit"]}'
 
 curl -s "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/roles/editor/permissions" \
-  -H "X-API-Key: $LUMO_API_KEY"
+  -H "X-API-Key: $LUMOAUTH_API_KEY"
 ```
 
 Behaviour to plan for:
@@ -96,7 +96,7 @@ The server answers `403` when the assignment would give more than the acting adm
 
 ```bash
 curl -s -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/groups" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"name":"Finance","description":"Finance team","roles":["editor"]}'
 ```

@@ -159,7 +159,7 @@ def classify(admin_access_token: str) -> None:
 
 Also: `get_my_attributes()`, `get_resource_attributes(resource_type, resource_id)`, `get_attribute_definitions(type=None)`.
 
-## Go: `github.com/lumoauth/lumo-auth-go`
+## Go: `github.com/lumoauth/lumo-auth-go/v2`
 
 ```go
 package main
@@ -169,7 +169,7 @@ import (
 	"log"
 	"os"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func userMayRead(ctx context.Context, accessToken, reportID string) bool {

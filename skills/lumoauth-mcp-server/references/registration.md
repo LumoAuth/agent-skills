@@ -32,8 +32,8 @@ API field names are shown. The portal wizard has a control for each.
 | `tool_authorizer_client_ids` | `[]` | The MCP server's own OAuth clients. Only these may call the per-tool authorization endpoint for this server (**Per-tool authorization** in the portal) |
 | `require_pkce` | `true` | Authorization requests and code exchanges for this resource must use PKCE |
 | `require_resource_param` | `true` | A request that evidently targets this server (the client is on the allow-list, or it asks for one of the server's scopes) must carry `resource`, or it fails with `invalid_target` |
-| `require_dpop` | `false` in the API, on in the portal wizard for new servers | Only DPoP-bound tokens are issued for the server, and the server must accept nothing else |
-| `token_lifetime` | `3600` | Access token lifetime in seconds, 60 to 86400. A value outside that range is refused with `422` |
+| `require_dpop` | `false` on every path: the portal, the Admin API and the CLI | Only DPoP-bound tokens are issued for the server, and the server must accept nothing else |
+| `token_lifetime` | `600` for a new server | Access token lifetime in seconds, 60 to 86400. A server that was registered earlier keeps its value. A value outside that range is refused with `422` |
 
 The create response and every admin `GET` also return a `posture` object: a checklist that LumoAuth computes from these settings (server active, `https` Resource URI, endpoint URL set, OAuth protected, PKCE required, allowed clients set, scopes defined, resource parameter effective, DPoP required, token lifetime at most 3600 s). The portal shows the same list as **Security posture**, and each failing check links to the wizard step that fixes it.
 
@@ -100,7 +100,7 @@ Other routes:
 ```bash
 lumo api GET /mcp/servers                                   # every server, inactive ones included
 lumo api GET /mcp/servers/mcp_0123456789abcdef01234567      # full configuration and posture
-lumo api DELETE /mcp/servers/mcp_0123456789abcdef01234567   # deletes the server: show it first
+lumo mcp servers delete mcp_0123456789abcdef01234567 --yes  # deletes the server: show it first
 ```
 
 Use `lumoauth-admin-api` for API keys, key scopes and calls without the CLI.

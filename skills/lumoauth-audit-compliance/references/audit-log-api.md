@@ -126,7 +126,7 @@ Failure rows for credentials and `403` responses are limited to one per credenti
 
 ```bash
 curl -s "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/audit-logs/export?format=csv&from=2026-10-01&to=2026-11-01" \
-  -H "Authorization: ApiKey $LUMO_API_KEY" \
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY" \
   -o audit-2026-10.csv
 ```
 
@@ -165,7 +165,7 @@ lumo api GET /audit-logs/retention
 lumo api PUT /audit-logs/retention --data '{"retentionDays": 365}'
 ```
 
-Credentials: `LUMO_ORG` and `LUMO_API_KEY` in the environment (plus `LUMO_BASE_URL=https://eu.app.lumoauth.dev` for an EU organization), or a profile from `lumo login`.
+Credentials: `LUMOAUTH_ORG_ID` and `LUMOAUTH_API_KEY` in the environment (plus `LUMOAUTH_URL=https://eu.app.lumoauth.dev` for an EU organization), or a profile from `lumo login`.
 
 ## Portal
 

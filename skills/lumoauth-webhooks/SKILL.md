@@ -239,7 +239,7 @@ With the Admin API (the same response shape):
 
 ```bash
 curl -sS -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/webhooks" \
-  -H "Authorization: ApiKey $LUMO_API_KEY" \
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"url":"https://app.example.com/webhooks/lumoauth","events":["user.created","user.updated","user.deleted"]}'
 ```

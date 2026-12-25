@@ -1,27 +1,27 @@
 ---
 name: lumoauth-agent-frameworks
 description: >-
-  Wires LumoAuth agent identity, authorization checks and human approval into AI agent frameworks:
-  LangChain and LangGraph, CrewAI, the OpenAI Agents SDK, Agno, Google ADK (Agent Development Kit)
-  and Microsoft Agent Framework (Python and .NET). Gives one shared pattern (the agent signs in as
-  itself, each tool runs a preflight check with the Ask API or a capability check, a sensitive tool
-  waits for human approval, calls to a protected API or MCP server carry a scoped token) and
-  complete code for each framework with the lumoauth Python package (LumoAuthAgent, JITContext,
-  approvals, get_mcp_token) and the LumoAuth .NET package. Use when the user asks to secure or
-  guard tool calls, add authorization, human-in-the-loop approval, just-in-time permissions or
-  an MCP token to a LangGraph, LangChain, CrewAI, OpenAI Agents, Agno, Google ADK or Microsoft
-  Agent Framework agent, or wants a starter from create-lumo-agent.
+  Adds LumoAuth Guard (one check for every tool call: allow, ask a person, or block) and wires
+  LumoAuth agent identity, authorization checks and human approval into AI agent frameworks:
+  LangChain and LangGraph, CrewAI, the OpenAI Agents SDK, Pydantic AI, the Claude Agent SDK, the
+  Vercel AI SDK, Mastra, LlamaIndex, Agno, Google ADK and Microsoft Agent Framework. Gives the Guard set-up
+  and one shared pattern (the agent signs in as itself, each tool runs a preflight check, a
+  sensitive tool waits for human approval, calls to a protected API or MCP server carry a scoped
+  token) with code for the lumoauth Python package and the LumoAuth .NET package. Use when the
+  user asks to secure or guard tool calls, add authorization, human-in-the-loop approval,
+  just-in-time permissions or an MCP token to an agent built on one of these frameworks, or
+  wants a starter from create-lumo-agent.
 license: MIT
 metadata:
   author: lumoauth
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # LumoAuth in agent frameworks
 
 Give a framework agent its own LumoAuth identity and put three gates around its tools: a preflight authorization check, a human approval for sensitive actions, and scoped tokens for the APIs and MCP servers that it calls. The LumoAuth code is the same in every framework. Only the tool decorator and the run loop differ.
 
-There are no LumoAuth adapter packages for these frameworks. The integration is plain SDK calls inside the tool functions.
+Start with LumoAuth Guard (next section) when the user wants every tool call checked. Use the gates of "The pattern" for a server decision with policies, a reviewed JIT token or an MCP token. Both work together.
 
 ## When to use
 
@@ -35,6 +35,47 @@ Use another skill when:
 - The agent acts for a signed-in user with token exchange: `lumoauth-agent-delegation`.
 - The task is to protect the MCP server itself: `lumoauth-mcp-server`. For MCP client sessions and discovery: `lumoauth-mcp-client`.
 - The agent signs requests with its own key (AAuth): `lumoauth-aauth`.
+
+## LumoAuth Guard: one check for every tool call
+
+LumoAuth Guard is part of the LumoAuth SDKs (`lumoauth.guard`, `@lumoauth/agent/guard`). It wraps the agent's tool list in one call. Each tool call is then allowed, waits for a person, or is blocked.
+
+Tell the user what the Guard is: a check outside the model on every tool call that the adapter can see. It is not a sandbox and does not detect injected text.
+
+| Framework | Python | TypeScript |
+|---|---|---|
+| LangGraph and LangChain | `guard_tools(tools)` | `guardTools(tools)` from `@lumoauth/agent/guard/langchain` |
+| OpenAI Agents SDK | `guard.tools(tools)` | `guardTools(tools, { guard })` from `@lumoauth/agent/guard/openai-agents` |
+| Claude Agent SDK | `guard_options(guard, options)` from `lumoauth.guard.adapters.claude_agent_sdk` | `guardOptions(guard, options)` from `@lumoauth/agent/guard/claude-agent-sdk` |
+| Pydantic AI | `capabilities=[guard_capability(guard)]` from `lumoauth.guard.adapters.pydantic_ai` | |
+| CrewAI | `guard_hooks(guard)` from `lumoauth.guard.adapters.crewai` plus `guard.tools(tools)` | |
+| Google ADK | `guard_tools([FunctionTool(fn), ...])`, or `guard_agent(agent)` from `lumoauth.guard.adapters.google_adk` | |
+| LlamaIndex | `guard_tools([FunctionTool.from_defaults(fn), ...])` | |
+| Vercel AI SDK | | `guardTools(tools)` from `@lumoauth/agent/guard/ai-sdk` |
+| Mastra | | `guardTools(tools)` and `guardHooks({ tools })` from `@lumoauth/agent/guard/mastra` |
+| Plain functions | `guard_tools([...])` from `lumoauth.guard` | `guardTools([...])` from `@lumoauth/agent/guard` |
+
+Each Python framework has an extra of its name, for example `pip install "lumoauth[langgraph]"` (`openai-agents`, `claude-agent-sdk`, `pydantic-ai`, `crewai`, `google-adk`, `llamaindex`). Agno and Microsoft Agent Framework have no Guard adapter.
+
+### Set up the Guard
+
+1. Install the SDK: `pip install "lumoauth[guard]"` or `npm install @lumoauth/agent`.
+2. Run set-up and leave it running. Ask the user for the dashboard address. Do not guess it.
+
+   ```bash
+   python -m lumoauth.guard setup --url https://app.lumoauth.dev/orgs/acme-corp/portal --yes --no-ask
+   ```
+
+   TypeScript: `npx lumoauth-guard setup`, same flags. The default preset `observer` allows reads, asks for writes and blocks destructive calls.
+3. Set-up prints a link, a code and a key fingerprint. Show all three to the user and wait: the user approves in the browser. Never open the link or approve it yourself.
+4. Set-up ends with three numbered results (a read ran, a write waits for a person, a destructive call was blocked) and the address of the agent's page. Show them to the user. Stop when a result starts with `NOT`.
+5. Wrap the tool list with the call from the table, and give the agent only the wrapped tools.
+
+Set-up stores the agent's key in `~/.lumoauth`. Never read, copy or change files there, and write no client secret to `.env` for the Guard.
+
+Read [references/guard.md](references/guard.md) before you write the code: it has the rules for tiers, grants, refusals, approvals and runs.
+
+Check with `python -m lumoauth.guard status` and `selftest` (or `npx lumoauth-guard ...`). Documentation: https://docs.lumoauth.dev/agents/guard.
 
 ## The pattern
 
@@ -285,7 +326,7 @@ Install with `pip install "lumoauth[aauth]"`.
 
 `npx create-lumo-agent my-agent` scaffolds a Next.js (App Router) project with LumoAuth sign-in, an agent task route and a push approval route. It asks for the LumoAuth domain, the organization slug and an OAuth client ID. Options: `--template nextjs-agent` (the only template) and `--no-install`.
 
-The generated server code reads an agent access token from `LUMOAUTH_AGENT_TOKEN`. A portal test token works for the permission check route, but the approval route refuses a test token (`403 test_token_not_accepted`). For the approval demo, and for anything that runs longer than one token lifetime, use `LumoAgent` from `@lumoauth/agent` in the server routes. It signs in with the agent's client ID and secret and refreshes the token. Call `agent.approvals.require({...})` in the approval route and `agent.isAllowed(action, context)` in the task route.
+The agent needs no variable and no pasted token. The first `npm run dev` enrolls the machine as an agent: it prints a link, a code and a key fingerprint, and waits until a person approves in the portal. The private key stays under `~/.lumoauth/agents`. `npm run enroll -- --replace` enrolls again. The server routes use `LumoAgent` from `@lumoauth/agent` with the stored enrollment: `agent.isAllowed(action, context)` in the task route and `agent.approvals.requestAndWait({...})` in the approval route.
 
 ## Related skills
 
@@ -297,6 +338,7 @@ The generated server code reads an agent access token from `LUMOAUTH_AGENT_TOKEN
 
 ## References
 
+- [LumoAuth Guard](references/guard.md): rules for code that uses the Guard.
 - [LangChain / LangGraph](references/langgraph.md): tool-level gates and a graph with an approval node.
 - [CrewAI](references/crewai.md)
 - [OpenAI Agents SDK](references/openai-agents.md)

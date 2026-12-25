@@ -136,7 +136,7 @@ When a user cannot use the usual factor, the options are, in order:
 
 Admins cannot switch MFA off for a user. An admin can:
 
-- Remove one authenticator: portal **Users** → the user → **Two-step verification** → **Remove**; or `lumo users authenticators remove <user-id> <authenticator-id>`.
+- Remove one authenticator: portal **Users** → the user → **Two-step verification** → **Remove**; or `lumo users authenticators remove <user-id> <authenticator-id> --yes`.
 - Issue a temporary access code: same portal section (**Reason**, **Valid for**, **Single use**, **Issue code**); or `lumo users tap <user-id-or-email> --reason "..."`.
 
 After a sign-in with a recovery code or a temporary access code, LumoAuth signs out every other session, revokes all trusted devices, emails the user, and limits the session to setting up a new sign-in method and saving new recovery codes. The events `mfa.recovery.started` and `mfa.recovery.completed` are audited.

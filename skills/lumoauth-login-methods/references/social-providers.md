@@ -88,7 +88,7 @@ CLI commands that work against this API:
 ```bash
 lumo social list -o json          # use -o json: the table view reads `name` and `isActive`, but the API returns `displayName` and `enabled`
 lumo social get google
-lumo social delete google
+lumo social delete google --yes
 lumo api GET /social-providers/types
 lumo api PATCH /social-providers/google --data '{"enabled":false}'
 ```

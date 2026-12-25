@@ -2,7 +2,7 @@
 
 `SKILL.md` defines `authenticate(authorization)` in `src/auth.ts` and shows the Express adapter. Read this page when the server uses another framework. Each adapter does the same three things: pass the `Authorization` header to `authenticate`, answer `401` on `UnauthenticatedError`, and make the `Caller` available to the handler.
 
-`@lumoauth/backend` needs Node.js 18 or newer. It imports `node:module`, so run these frameworks on Node.js.
+`@lumoauth/backend` needs Node.js 20 or newer. It imports `node:module`, so run these frameworks on Node.js.
 
 ## Fastify
 

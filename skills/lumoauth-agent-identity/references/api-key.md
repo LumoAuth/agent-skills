@@ -1,8 +1,9 @@
 # Agent API keys (`agk_`)
 
 An `api_key` agent authenticates with one static key that starts with `agk_`. LumoAuth shows the
-key once, when the agent is registered. This is the default type of `lumo agents create` and of
-the Admin API when `identityType` is left out.
+key once, when the agent is registered. This is the default type of the Admin API when
+`identityType` is left out. `lumo agents create` creates an API key only with `--type api_key`:
+without `--type` it enrolls the agent by code and stores no secret.
 
 Prefer a workload identity or a private key JWT where possible. Use an API key for a script or a
 tool that can send only one static value. Do not confuse the three key kinds: `agt_…` is an agent

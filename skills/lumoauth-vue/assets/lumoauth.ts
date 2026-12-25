@@ -1,7 +1,7 @@
 import { reactive, readonly } from 'vue';
 import { AuthModule, LumoAuth, LumoAuthSession, type UserInfo } from '@lumoauth/client';
 
-const baseUrl = import.meta.env.VITE_LUMOAUTH_DOMAIN as string;
+const baseUrl = import.meta.env.VITE_LUMOAUTH_URL as string;
 const orgId = import.meta.env.VITE_LUMOAUTH_ORG_ID as string;
 const clientId = import.meta.env.VITE_LUMOAUTH_CLIENT_ID as string;
 const redirectUri = `${window.location.origin}/auth/callback`;

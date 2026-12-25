@@ -210,7 +210,7 @@ token every 5 minutes.
 import { DpopProofSigner, fetchWithDpop, signRequest } from '@lumoauth/agent';
 import { aauth, issueAgentToken } from './aauth-agent';
 
-const privateKeyPem = process.env.AGENT_PRIVATE_KEY!;
+const privateKeyPem = process.env.LUMOAUTH_AGENT_PRIVATE_KEY!;
 
 export async function askLumoAuth(action: string): Promise<boolean> {
   // 1. Exchange the agent token for a DPoP-bound access token.

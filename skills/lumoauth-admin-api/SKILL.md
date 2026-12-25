@@ -133,17 +133,16 @@ Do not send an `lmk_` key as `Authorization: Bearer`: that returns 401.
 ### 2. Make the first call
 
 ```bash
-export LUMO_BASE_URL="https://app.lumoauth.dev"
-export LUMO_ORG="acme-corp"
-export LUMO_API_KEY="lmk_..."   # from the secret store; never commit it
+export LUMOAUTH_URL="https://app.lumoauth.dev"
+export LUMOAUTH_ORG_ID="acme-corp"
+export LUMOAUTH_API_KEY="lmk_..."   # from the secret store; never commit it
 
-curl -sS "$LUMO_BASE_URL/orgs/$LUMO_ORG/api/v1/admin/users?limit=5" \
-  -H "Authorization: ApiKey $LUMO_API_KEY"
+curl -sS "$LUMOAUTH_URL/orgs/$LUMOAUTH_ORG_ID/api/v1/admin/users?limit=5" \
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY"
 ```
 
-`LUMO_BASE_URL`, `LUMO_ORG` and `LUMO_API_KEY` are the names that the `lumo` CLI reads; a
-script can share them. The SDKs read `LUMOAUTH_URL`, `LUMOAUTH_ORG_ID` and
-`LUMOAUTH_API_KEY` instead.
+`LUMOAUTH_URL`, `LUMOAUTH_ORG_ID` and `LUMOAUTH_API_KEY` are the names that the `lumo` CLI and
+the SDKs read; a script can share them.
 
 A 200 with `{"data": [...], "meta": {...}}` proves the base URL, the slug, the key and the
 `admin:users:read` scope. For any other status, go to step 5.
@@ -159,9 +158,9 @@ and raises a typed error. Use it like this:
 import { createAdminClient, LumoAuthApiError } from "./lumoauth-admin.ts";
 
 const admin = createAdminClient({
-  baseUrl: process.env.LUMO_BASE_URL ?? "https://app.lumoauth.dev",
-  orgId: process.env.LUMO_ORG ?? "",
-  apiKey: process.env.LUMO_API_KEY ?? "",
+  baseUrl: process.env.LUMOAUTH_URL ?? "https://app.lumoauth.dev",
+  orgId: process.env.LUMOAUTH_ORG_ID ?? "",
+  apiKey: process.env.LUMOAUTH_API_KEY ?? "",
 });
 
 interface User {
@@ -264,7 +263,7 @@ then create or update.
 
 ```bash
 #!/usr/bin/env bash
-# lumoauth/apply.sh: safe to run repeatedly. Needs LUMO_BASE_URL, LUMO_ORG, LUMO_API_KEY.
+# lumoauth/apply.sh: safe to run repeatedly. Needs LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_API_KEY.
 set -euo pipefail
 
 exists() { # exists <group> <id-or-slug>: 0 = exists, 1 = missing; stops on any other error

@@ -23,7 +23,7 @@ Paths are under `{base}/orgs/{orgId}/api/v1/admin`. `lumo api` resolves a path s
 | Deactivate | `POST /agents/{agentId}/deactivate` | `lumo api POST /agents/{agentId}/deactivate` | not offered |
 | Revoke | `PATCH /agents/{agentId}` with `{"status": "revoked"}` | `lumo api PATCH /agents/{agentId} --data '{"status":"revoked"}'` | **Revoke** |
 | Reactivate | `POST /agents/{agentId}/enable` or `POST /agents/{agentId}/activate` | `lumo agents enable {agentId}` | **Reactivate** (suspended or inactive agents) |
-| Delete | `DELETE /agents/{agentId}` | `lumo agents delete {agentId}` | **Delete** |
+| Delete | `DELETE /agents/{agentId}` | `lumo agents delete {agentId} --yes` | **Delete** |
 | Rotate the credential | `POST /agents/{agentId}/rotate-credentials` | `lumo agents rotate-credentials {agentId}` | **Rotate API key** / **Rotate client secret** in the **Credentials** section of the edit page |
 | Revoke the API key only | `POST /agents/{agentId}/revoke-key` | `lumo api POST /agents/{agentId}/revoke-key` | |
 

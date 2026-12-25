@@ -76,7 +76,7 @@ lumo init --framework fastapi --dir ./my-app
 cd ./my-app && python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt && uvicorn main:app --reload --port 3000
 ```
 
-The command writes `README.md`, `.env`, `.gitignore`, `requirements.txt` and `main.py`. `--client-id` pre-fills the client ID; without it, set `LUMO_CLIENT_ID` in `.env` before the first sign-in. The generated `main.py` uses `User | None`, which needs Python 3.10 or newer. The result is the same code as Option B.
+The command writes `README.md`, `.env`, `.gitignore`, `requirements.txt` and `main.py`. `--client-id` pre-fills the client ID; without it, set `LUMOAUTH_CLIENT_ID` in `.env` before the first sign-in. The generated `main.py` uses `User | None`, which needs Python 3.10 or newer. The result is the same code as Option B.
 
 ### Option B: add to an existing app
 
@@ -89,10 +89,10 @@ The command writes `README.md`, `.env`, `.gitignore`, `requirements.txt` and `ma
 2. Add the configuration to `.env`. Keep `.env` out of version control. The router reads no environment variables itself; these names match the `lumo init` starter and the portal's Quickstarts page.
 
    ```bash
-   LUMO_BASE_URL=https://app.lumoauth.dev
-   LUMO_ORG_ID=acme-corp
-   LUMO_CLIENT_ID=
-   LUMO_CLIENT_SECRET=
+   LUMOAUTH_URL=https://app.lumoauth.dev
+   LUMOAUTH_ORG_ID=acme-corp
+   LUMOAUTH_CLIENT_ID=
+   LUMOAUTH_CLIENT_SECRET=
    SESSION_SECRET=
    ```
 
@@ -127,11 +127,11 @@ The command writes `README.md`, `.env`, `.gitignore`, `requirements.txt` and `ma
    # Adds GET /auth/login, GET /auth/callback and GET|POST /auth/logout.
    app.include_router(
        lumo_auth_router(
-           base_url=os.environ["LUMO_BASE_URL"],
-           organization=os.environ["LUMO_ORG_ID"],
-           client_id=os.environ["LUMO_CLIENT_ID"],
-           # Leave LUMO_CLIENT_SECRET empty for a public PKCE client such as the Starter App.
-           client_secret=os.environ.get("LUMO_CLIENT_SECRET") or None,
+           base_url=os.environ["LUMOAUTH_URL"],
+           organization=os.environ["LUMOAUTH_ORG_ID"],
+           client_id=os.environ["LUMOAUTH_CLIENT_ID"],
+           # Leave LUMOAUTH_CLIENT_SECRET empty for a public PKCE client such as the Starter App.
+           client_secret=os.environ.get("LUMOAUTH_CLIENT_SECRET") or None,
            callback_path="/auth/callback",
        ),
        prefix="/auth",
@@ -201,8 +201,8 @@ The command writes `README.md`, `.env`, `.gitignore`, `requirements.txt` and `ma
 
    lumo = LumoAuth(
        api_key=os.environ["LUMOAUTH_API_KEY"],
-       org_id=os.environ["LUMO_ORG_ID"],
-       base_url=os.environ["LUMO_BASE_URL"],
+       org_id=os.environ["LUMOAUTH_ORG_ID"],
+       base_url=os.environ["LUMOAUTH_URL"],
    )
 
 
@@ -254,7 +254,7 @@ The command writes `README.md`, `.env`, `.gitignore`, `requirements.txt` and `ma
 
    app = FastAPI()
 
-   issuer = f"{os.environ['LUMO_BASE_URL']}/orgs/{os.environ['LUMO_ORG_ID']}/api/v1"
+   issuer = f"{os.environ['LUMOAUTH_URL']}/orgs/{os.environ['LUMOAUTH_ORG_ID']}/api/v1"
 
    read_access = require_access_token(
        issuer=issuer,
@@ -294,7 +294,7 @@ Security rules:
 | LumoAuth shows a redirect URI error | The URI that the router built (`{scheme}://{host}{callback_path}`) is not registered. Typical: port 8000 instead of 3000, `127.0.0.1` instead of `localhost`, or `http` behind a TLS proxy | Register the exact URI, or fix the port, host or proxy headers. See [references/production.md](references/production.md) |
 | After sign-in the browser gets `404` | `callback_path` does not equal the prefix plus `/callback` | Use `prefix="/auth"` with `callback_path="/auth/callback"` |
 | `/auth/callback` answers `400` `invalid_state` or `No login in progress` | The session cookie did not come back: the login started on another host name, `https_only=True` over plain HTTP, or `same_site="strict"` | Use one host name, `same_site="lax"`, and `https_only` only on HTTPS |
-| `/auth/callback` answers `502` with `invalid_client` | Wrong or missing client secret for a confidential client | Set `LUMO_CLIENT_SECRET` to the secret of the **Web application** |
+| `/auth/callback` answers `502` with `invalid_client` | Wrong or missing client secret for a confidential client | Set `LUMOAUTH_CLIENT_SECRET` to the secret of the **Web application** |
 | Sign-in completes, but the next request is anonymous | The session cookie was not stored, for example because it grew past the browser's size limit | Use a server-side session store. See [references/production.md](references/production.md) |
 | `require_auth(scopes=[...])` answers `403` `insufficient_scope` | The token was not granted the scope | Add the scope to `scope=`, allow it on the application, sign in again |
 | A permission check answers for the wrong user | `user_id` was not passed | Pass `user_id=user.sub` |

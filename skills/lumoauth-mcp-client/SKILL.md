@@ -123,7 +123,7 @@ Other MCP clients connect the same way when they let you set a client ID and a c
 
 Two settings of the MCP server determine whether a client can connect:
 
-- A server registered with **Require DPoP** accepts only clients that send DPoP proofs. The package READMEs state that Claude Code and the FastMCP client send none, and the documentation states the same for ChatGPT connectors. Ask the server's owner to switch the requirement off for such clients.
+- A server registered with **Require DPoP** accepts only clients that send DPoP proofs. Claude Code (tested with version 2.1.358) and the FastMCP client send none. https://docs.lumoauth.dev/cli/mcp-client-compatibility lists what is known about other clients. Ask the server's owner to switch the requirement off for such clients.
 - A server with **Allowed clients** set accepts only the listed applications. Any other client gets `invalid_target`.
 
 ### 3. Run the flow in your own client
@@ -144,7 +144,7 @@ An agent that is registered in LumoAuth exchanges its own token for one that nam
 
 When the MCP server defines scopes, the agent needs a capability that covers at least one of them, for example the capability `mcp:read` or `mcp:*` for the scope `mcp:read`. The token then carries the server's scopes that the agent's capabilities cover. When none is covered, the exchange fails with `invalid_scope`.
 
-TypeScript (`npm install @lumoauth/agent`, version 1.4.0, Node 18 or later):
+TypeScript (`npm install @lumoauth/agent`, version 1.4.0, Node 20 or later):
 
 ```ts
 import { LumoAgent } from '@lumoauth/agent';

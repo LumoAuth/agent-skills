@@ -103,7 +103,7 @@ Python:
 ```python
 from lumoauth import LumoAuthAgent
 
-agent = LumoAuthAgent()  # reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET
+agent = LumoAuthAgent()  # reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET
 agent.authenticate()
 
 
@@ -126,7 +126,7 @@ TypeScript:
 ```ts
 import { LumoAgent } from '@lumoauth/agent';
 
-const agent = new LumoAgent(); // reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET
+const agent = new LumoAgent(); // reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET
 
 /** Returns a short-lived provider access token for this user. Do not store or log it. */
 export async function providerToken(connectionId: string, userId: string): Promise<string> {

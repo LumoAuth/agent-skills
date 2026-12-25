@@ -7,9 +7,9 @@ One verified relationship check per LumoAuth SDK, plus the helpers and `expand`.
 | Call | Credential | Allowed |
 |---|---|---|
 | `check` with subject `user:<own LumoAuth ID>` | The user's own access token | Always |
-| `check` with any other subject (another user, an agent, a userset) | User token | Only when the user holds the `authz.check` permission, or the token has the `authz:check` scope and the user holds `policies.view` |
+| `check` with any other subject (another user, an agent, a userset) | User token | Only when the token has the `authz:check` scope and the user holds `policies.view` |
 | `check` with any subject | Organization API key (`lmk_...`) | When the key has the `authz:check` scope and its creator holds `policies.view`. Without the scope, only the key creator's own `user:<id>` |
-| `expand` | Any | Only with the `authz.check` permission or the `authz:check` scope, as above. There is no "self" form |
+| `expand` | Any | Only with the `authz:check` scope, as above. There is no "self" form |
 
 A refused request gets `403` with `"code": "INSUFFICIENT_PERMISSIONS"`.
 
@@ -129,7 +129,7 @@ tree = lumo.zanzibar.expand("document:q4-report", "viewer")
 
 `check_detailed` returns the full response dict. `is_admin` also exists.
 
-## Go: `github.com/lumoauth/lumo-auth-go`
+## Go: `github.com/lumoauth/lumo-auth-go/v2`
 
 ```go
 package main
@@ -139,7 +139,7 @@ import (
 	"log"
 	"os"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {

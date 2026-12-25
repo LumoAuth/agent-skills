@@ -62,7 +62,7 @@ Availability of JIT permissions, approval channels and CIBA depends on the organ
 
 ```bash
 pip install "lumoauth>=1.4.0"        # Python 3.9 or later
-npm install @lumoauth/agent          # Node.js 18 or later
+npm install @lumoauth/agent          # Node.js 20 or later
 ```
 
 ```bash

@@ -96,7 +96,7 @@ The LumoAuth JavaScript, Python and Go SDKs include a verifier that does steps 2
 
 ### TypeScript (Express)
 
-`npm install @lumoauth/agent express`. `@lumoauth/agent` needs Node 18 or later.
+`npm install @lumoauth/agent express`. `@lumoauth/agent` needs Node 20 or later.
 
 ```ts
 import express, { type NextFunction, type Request, type Response } from 'express';
@@ -271,7 +271,7 @@ async def mcp(request: Request, caller: AccessTokenClaims = Depends(require_toke
 
 ### Go (`net/http`)
 
-Module `github.com/lumoauth/lumo-auth-go` (package `lumoauth`, Go 1.22).
+Module `github.com/lumoauth/lumo-auth-go/v2` (package `lumoauth`, Go 1.22).
 
 ```go
 package main
@@ -282,7 +282,7 @@ import (
 	"net/http"
 	"strings"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 const (

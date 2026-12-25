@@ -317,7 +317,7 @@ Expected: `{"allowed": true, "reason": "Access allowed by policy: Finance reads 
 | `400 VALIDATION_ERROR` on `setResourceAttribute` | No `resource` attribute definition with that slug, or the value fails validation | Create the definition first |
 | The policy on `resource.classification` never matches through `permissions.check` | The check has no `context.resource_id`, or it is a number | Pass `{ resource_id: "<id as string>" }` |
 | An IP rule denies every user when the backend checks | `environment.ip` is the backend's address | Evaluate IP rules at sign-in (`lumoauth-mfa-passkeys`) or in the application |
-| Decisions lag behind attribute changes | The JS SDK caches `permissions.check` for 5 minutes | Construct the client with `cache: false` |
+| Decisions lag behind attribute changes | The JS client was created with the `cache` option | Remove the option |
 | A policy with an empty condition list | The API refuses it. A stored one never matches as allow and always applies as deny | Give every group at least one condition |
 
 ## Related skills

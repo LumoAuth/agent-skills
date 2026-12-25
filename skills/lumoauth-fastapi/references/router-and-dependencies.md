@@ -46,10 +46,10 @@ app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"])
 app.include_router(
     lumo_auth_router(
-        base_url=os.environ["LUMO_BASE_URL"],
-        organization=os.environ["LUMO_ORG_ID"],
-        client_id=os.environ["LUMO_CLIENT_ID"],
-        client_secret=os.environ.get("LUMO_CLIENT_SECRET") or None,
+        base_url=os.environ["LUMOAUTH_URL"],
+        organization=os.environ["LUMOAUTH_ORG_ID"],
+        client_id=os.environ["LUMOAUTH_CLIENT_ID"],
+        client_secret=os.environ.get("LUMOAUTH_CLIENT_SECRET") or None,
         callback_path="/account/callback",
         scope="openid profile email",
         post_login_redirect="/dashboard",

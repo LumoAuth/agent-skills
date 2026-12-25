@@ -100,10 +100,10 @@ Invitations to the organization are a portal feature only. Do not invent an invi
 
 ### 1. Check access
 
-The CLI reads `LUMO_ORG` and `LUMO_API_KEY` from the environment (or uses the profile that `lumo login` stored). Set `LUMO_BASE_URL=https://eu.app.lumoauth.dev` for an EU organization. Keep the key in a secret store, not in a file that is committed.
+The CLI reads `LUMOAUTH_ORG_ID` and `LUMOAUTH_API_KEY` from the environment (or uses the profile that `lumo login` stored). Set `LUMOAUTH_URL=https://eu.app.lumoauth.dev` for an EU organization. Keep the key in a secret store, not in a file that is committed.
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 lumo users list --limit 5 -o json
 ```
 
@@ -127,7 +127,7 @@ Other flags: `--username`, `--password`, `--phone`, `--groups`.
 
 ```bash
 curl -s -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/users" \
-  -H "Authorization: ApiKey $LUMO_API_KEY" \
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "email": "jane@example.com",
@@ -148,7 +148,7 @@ curl -s -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/users" \
 
 ```bash
 curl -s -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/users/$USER_ID/password-reset" \
-  -H "Authorization: ApiKey $LUMO_API_KEY"
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY"
 ```
 
 This sends the password reset email to the user. To send a verification email instead, call `POST /admin/users/{userId}/verify-email`. To mark the address verified without an email, call `POST /admin/users/{userId}/mark-verified`.
@@ -173,7 +173,7 @@ lumo users update <user-id> --given-name Jane --family-name Doe
 lumo users update <user-id> --active=false     # deactivate: the account stays, sign-in is refused
 lumo users block <user-id>                     # block until an admin unblocks
 lumo users unblock <user-id>
-lumo users delete <user-id>                    # irreversible
+lumo users delete <user-id> --yes              # irreversible
 ```
 
 `lumo users update` flags: `--name`, `--email`, `--given-name`, `--family-name`, `--phone`, `--picture`, `--active`, `--verified`. The API equivalent is `PATCH /admin/users/{userId}` with `name`, `givenName`, `familyName`, `phoneNumber`, `picture`, `locale`, `zoneinfo`, `isActive`, `email`, `emailVerified`.
@@ -200,7 +200,7 @@ Sign out every user in the organization (for example after an incident). The bod
 
 ```bash
 curl -s -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/sessions/revoke-all" \
-  -H "Authorization: ApiKey $LUMO_API_KEY" \
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"confirm": true}'
 ```

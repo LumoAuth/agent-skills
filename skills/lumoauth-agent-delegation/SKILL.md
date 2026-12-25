@@ -75,7 +75,7 @@ Ask the user for any value that you cannot find. Never guess one.
 | Value | Where it comes from |
 |---|---|
 | Base URL, organization slug | `LUMOAUTH_URL` (default `https://app.lumoauth.dev`; EU `https://eu.app.lumoauth.dev`), `LUMOAUTH_ORG_ID` |
-| Agent credential | `AGENT_CLIENT_ID` (`agt_…`) and `AGENT_CLIENT_SECRET`, from `lumoauth-agent-identity` |
+| Agent credential | `LUMOAUTH_AGENT_CLIENT_ID` (`agt_…`) and `LUMOAUTH_AGENT_CLIENT_SECRET`, from `lumoauth-agent-identity` |
 | The user's access token | From the application where the user signed in (an OAuth client of the same organization). See `lumoauth-oauth-oidc` or the framework skill for that app |
 | Resource URL | The URL of the API that will receive the delegated token, for example `https://api.example.com` |
 
@@ -84,8 +84,8 @@ Requirements that an admin must meet:
 1. The agent has **May act on behalf of users** switched on. Set it in the portal: **AI Agents →
    Agents**, step 3 of **Register agent**, or the agent's edit page. An admin can switch it on only
    when the admin holds every capability of the agent. The Admin API reports the flag as
-   `canActOnBehalfOfUsers` (check with `lumo agents get <agent-id>`). Set it in the portal: the
-   Admin API create and update requests do not change it.
+   `canActOnBehalfOfUsers` (check with `lumo agents get <agent-id>`). The Admin API create and
+   update requests also set it, as a JSON `true` or `false`, under the same rule.
 2. The agent's capabilities cover the scopes that it should act with. A user token with
    `documents:read` and an agent with the capability `documents:read` or `documents:*` gives a
    delegated token with `documents:read`. No overlap gives `invalid_scope`.
@@ -116,7 +116,7 @@ pip install lumoauth
 ```python
 from lumoauth import DelegationChain, LumoAuthAgent
 
-agent = LumoAuthAgent()  # reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET
+agent = LumoAuthAgent()  # reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET
 if not agent.authenticate():
     raise SystemExit("Agent authentication failed")
 
@@ -145,7 +145,7 @@ npm install @lumoauth/agent
 ```ts
 import { LumoAgent } from '@lumoauth/agent';
 
-// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET.
+// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET.
 const agent = new LumoAgent();
 
 /** Returns a token with which the agent acts for this user at https://api.example.com. */
@@ -296,7 +296,7 @@ The response has `access_token`, `token_type`, `expires_in`, `scope` and
 | Symptom | Cause | Fix |
 |---|---|---|
 | `403 access_denied`, "Agent is not authorized to act on behalf of users" | **May act on behalf of users** is off | An admin switches it on in the portal. There is no `delegate:on_behalf` scope or capability, although SDK error messages mention one |
-| `lumo agents create --act-on-behalf` ran, but the exchange still gets `403` | The Admin API does not set this flag | Set it in the portal. Check `canActOnBehalfOfUsers` with `lumo agents get <agent-id>` |
+| `lumo agents create --type … --act-on-behalf` ran, but the exchange still gets `403` | The flag is off on the agent, for example because somebody switched it off later | Check `canActOnBehalfOfUsers` with `lumo agents get <agent-id>`, and switch it on in the portal |
 | `400 invalid_scope` | The user's token and the agent's capabilities share no scope, or the requested `scope` is outside both | Give the agent a capability that covers the scope, or sign the user in with that scope |
 | `400 invalid_grant`, "Invalid subject_token" | The user token is expired, from another organization, bound to another resource server, issued before the user signed out everywhere, or it is the agent's own token | Get a new user access token without a foreign `resource` |
 | `400 invalid_request` on the subject token | An ID token or a refresh token was sent | Send the user's access token |

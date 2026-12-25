@@ -4,25 +4,24 @@ Each example does the same as the Python and TypeScript examples in `SKILL.md`: 
 `client_secret` agent with the client credentials grant, ask before an action, read the agent's
 own record and report usage.
 
-All of them read `LUMOAUTH_URL` (default `https://app.lumoauth.dev`) and `LUMOAUTH_ORG_ID`. Go,
-.NET and Java also read `AGENT_CLIENT_ID` and `AGENT_CLIENT_SECRET`. Keep the secret on the
+All of them read `LUMOAUTH_URL` (default `https://app.lumoauth.dev`), `LUMOAUTH_ORG_ID`,
+`LUMOAUTH_AGENT_CLIENT_ID` and `LUMOAUTH_AGENT_CLIENT_SECRET`. Keep the secret on the
 server and load it from the environment or a secrets manager.
 
 What each SDK supports for agents:
 
 | | Go | .NET | Java | PHP |
 |---|---|---|---|---|
-| Agent class with token renewal | `Agent` | `LumoAgent` | `LumoAgent` | None: use `LumoAuth` with `tokenProvider` |
-| Private key JWT (`AGENT_PRIVATE_KEY`) | Yes | No | No | No |
-| DPoP-bound tokens | Yes | No | No | No |
+| Agent class with token renewal | `Agent` | `LumoAgent` | `LumoAgent` | `LumoAuthAgent` |
+| Private key JWT (`LUMOAUTH_AGENT_PRIVATE_KEY`, `LUMOAUTH_AGENT_KEY_ID`) | Yes | Yes | Yes | Yes |
+| DPoP-bound tokens | Yes | Yes | Yes | Yes |
 
-For a private key JWT agent in .NET, Java or PHP, sign the assertion with a JWT library and call
-the token endpoint (see `private-key-jwt.md`).
+For a private key JWT agent, see `private-key-jwt.md`.
 
 ## Go
 
 ```bash
-go get github.com/lumoauth/lumo-auth-go
+go get github.com/lumoauth/lumo-auth-go/v2
 ```
 
 ```go
@@ -33,13 +32,13 @@ import (
 	"fmt"
 	"log"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {
 	ctx := context.Background()
 
-	// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET.
+	// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET.
 	agent, err := lumoauth.NewAgent(lumoauth.AgentConfig{})
 	if err != nil {
 		log.Fatal(err)
@@ -92,7 +91,7 @@ The package targets .NET 8 or later.
 using LumoAuth;
 using LumoAuth.Models;
 
-// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET.
+// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET.
 using var agent = LumoAgent.FromEnvironment();
 
 // Optional: fail early when the credential is wrong.
@@ -135,7 +134,7 @@ import java.util.Map;
 
 public class AgentMain {
     public static void main(String[] args) {
-        // Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET.
+        // Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET.
         LumoAgent agent = LumoAgent.fromEnvironment();
 
         // Optional: fail early when the credential is wrong.
@@ -168,39 +167,33 @@ is thread-safe: build one and share it. For Spring Boot wiring see `lumoauth-spr
 composer require lumoauth/lumoauth guzzlehttp/guzzle
 ```
 
-There is no separate agent class. Get the token with the client credentials grant, then create a
-client whose `tokenProvider` returns it. PHP 8.1 or later.
+`LumoAuthAgent` signs the agent in and renews the token before it expires. PHP 8.1 or later.
 
 ```php
 <?php
 
 require 'vendor/autoload.php';
 
-use LumoAuth\LumoAuth;
+use LumoAuth\LumoAuthAgent;
 
-// LUMOAUTH_URL and LUMOAUTH_ORG_ID are read from the environment.
-$tokens = (new LumoAuth())->auth->clientCredentials(
-    getenv('AGENT_CLIENT_ID'),
-    getenv('AGENT_CLIENT_SECRET'),
-);
+// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET.
+$agent = new LumoAuthAgent();
 
-$agent = new LumoAuth(tokenProvider: fn () => $tokens['access_token']);
-
-$decision = $agent->agents->ask('document:read', ['id' => 'doc_99']);
-if (!($decision['allowed'] ?? false)) {
+$decision = $agent->ask('document:read', ['id' => 'doc_99']);
+if (($decision['allowed'] ?? null) !== true) {
     throw new RuntimeException($decision['reason'] ?? 'Not allowed');
 }
 
-$me = $agent->agents->me();
-echo implode(', ', $me['capabilities'] ?? []), PHP_EOL;
+echo implode(', ', $agent->capabilities()), PHP_EOL;
 
-$report = $agent->agents->reportUsage(1530, 0.0042);
-if ($report['budget']['exhausted'] ?? false) {
+$report = $agent->reportUsage(1530, 0.0042);
+if (($report['budget']['exhausted'] ?? null) === true) {
     throw new RuntimeException("The agent's budget is spent");
 }
 ```
 
-The token lasts at most one hour and this client does not renew it. In a long-running worker,
-store `expires_in` with the token and request a new token before it runs out. Other methods of
-`$agent->agents`: `isAllowed($action, $context)`, `capabilities()`, `budget()`, `info()`.
+The token lives in the `LumoAuthAgent` object. Under PHP-FPM that is one request, so each
+request gets a new token. A worker or another long-running process reuses the token until it
+is renewed. Other methods: `isAllowed($action, $context)`, `hasCapability($name)`, `budget()`,
+`isBudgetExhausted()`, `info()`, `accessToken()`.
 For Laravel and Symfony wiring see `lumoauth-laravel` and `lumoauth-symfony`.

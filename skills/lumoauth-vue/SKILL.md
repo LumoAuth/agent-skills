@@ -69,7 +69,7 @@ The steps assume `vue-router` 4 with `createWebHistory()`. With hash mode the ca
 
 ```bash
 # .env.local
-VITE_LUMOAUTH_DOMAIN=https://app.lumoauth.dev
+VITE_LUMOAUTH_URL=https://app.lumoauth.dev
 VITE_LUMOAUTH_ORG_ID=acme-corp
 VITE_LUMOAUTH_CLIENT_ID=your-client-id
 ```

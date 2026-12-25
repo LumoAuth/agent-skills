@@ -186,10 +186,10 @@ def may_run(sub: str, is_agent: bool, tool: str) -> bool:
 
 `authorize_tool(server_id, subject_type, subject_id, tool, *, traceparent=None)` returns `McpToolDecision` (`allowed`, `subject_type`, `subject_id`, `resource_type`, `resource_id`). In a FastMCP server, use `auth.tool_policy()` instead of this code.
 
-### Go (`github.com/lumoauth/lumo-auth-go`)
+### Go (`github.com/lumoauth/lumo-auth-go/v2`)
 
 ```go
-// Imports: "errors", "log", "os", lumoauth "github.com/lumoauth/lumo-auth-go".
+// Imports: "errors", "log", "os", lumoauth "github.com/lumoauth/lumo-auth-go/v2".
 // Once at start-up:
 mcpAuth, err := lumoauth.NewAgent(lumoauth.AgentConfig{
     OrgID:        "acme-corp",
@@ -296,7 +296,7 @@ Get a new token before it expires, or build the client with `tokenProvider(...)`
 `lumo mcp check-tool` makes the same two calls as the MCP server. It needs no admin credential, only the server's own client.
 
 ```bash
-export LUMO_MCP_CLIENT_SECRET="$LUMOAUTH_MCP_CLIENT_SECRET"
+export LUMOAUTH_MCP_CLIENT_SECRET   # the command reads the secret from this variable
 lumo mcp check-tool mcp_0123456789abcdef01234567 refund \
   --subject agent:agt_0123456789abcdef \
   --client-id "$LUMOAUTH_MCP_CLIENT_ID"
@@ -304,9 +304,9 @@ lumo mcp check-tool mcp_0123456789abcdef01234567 refund \
 
 - `--subject` is `agent:<agent id>` or `user:<user id>`. Required.
 - `--client-id` is the server's own client. Required.
-- `--client-secret` passes the secret on the command line; prefer the `LUMO_MCP_CLIENT_SECRET` variable.
+- `--client-secret` passes the secret on the command line; prefer the `LUMOAUTH_MCP_CLIENT_SECRET` variable.
 - The command exits with status 0 when the call is allowed and 1 when it is denied. `-o json` prints the decision.
-- The organization comes from `--org`, `LUMO_ORG` or the active profile, and the host from `--base-url` or `LUMO_BASE_URL`.
+- The organization comes from `--org`, `LUMOAUTH_ORG_ID` or the active profile, and the host from `--base-url` or `LUMOAUTH_URL`.
 
 ## The agent's own check is a different call
 

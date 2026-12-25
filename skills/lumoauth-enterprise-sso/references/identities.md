@@ -17,7 +17,7 @@ Show the user each command that links, unlinks or relinks before running it, and
 ## CLI
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 
 # List
 lumo users identities list jane@example.com
@@ -98,7 +98,7 @@ Link request body:
 
 ```bash
 curl -sS -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/users/$USER_ID/identities" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"type": "saml", "idp_id": 7, "name_id": "jane@example.com"}'
 ```

@@ -72,7 +72,7 @@ For Vite:
 
 ```bash
 # .env.local
-VITE_LUMOAUTH_DOMAIN=https://app.lumoauth.dev
+VITE_LUMOAUTH_URL=https://app.lumoauth.dev
 VITE_LUMOAUTH_ORG_ID=acme-corp
 VITE_LUMOAUTH_CLIENT_ID=your-client-id
 ```
@@ -92,7 +92,7 @@ import App from './App';
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <LumoAuthProvider
-      domain={import.meta.env.VITE_LUMOAUTH_DOMAIN}
+      domain={import.meta.env.VITE_LUMOAUTH_URL}
       orgId={import.meta.env.VITE_LUMOAUTH_ORG_ID}
       clientId={import.meta.env.VITE_LUMOAUTH_CLIENT_ID}
       afterSignInUrl="/dashboard"

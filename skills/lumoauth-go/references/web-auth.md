@@ -1,7 +1,7 @@
 # WebAuth reference (Go)
 
 Details of browser sign-in with `lumoauth.NewWebAuth`. All names are in
-`github.com/lumoauth/lumo-auth-go`, imported as `lumoauth`.
+`github.com/lumoauth/lumo-auth-go/v2`, imported as `lumoauth`.
 
 ## WebConfig fields
 
@@ -52,14 +52,14 @@ import (
 	"net/http"
 	"os"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {
 	auth, err := lumoauth.NewWebAuth(lumoauth.WebConfig{
-		Organization:  os.Getenv("LUMO_ORG_ID"),
-		ClientID:      os.Getenv("LUMO_CLIENT_ID"),
-		ClientSecret:  os.Getenv("LUMO_CLIENT_SECRET"),
+		Organization:  os.Getenv("LUMOAUTH_ORG_ID"),
+		ClientID:      os.Getenv("LUMOAUTH_CLIENT_ID"),
+		ClientSecret:  os.Getenv("LUMOAUTH_CLIENT_SECRET"),
 		SessionSecret: os.Getenv("SESSION_SECRET"),
 		CallbackPath:  "/oauth/return",
 	})
@@ -94,15 +94,15 @@ import (
 	"os"
 
 	"github.com/go-chi/chi/v5"
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {
 	auth, err := lumoauth.NewWebAuth(lumoauth.WebConfig{
-		BaseURL:       os.Getenv("LUMO_BASE_URL"),
-		Organization:  os.Getenv("LUMO_ORG_ID"),
-		ClientID:      os.Getenv("LUMO_CLIENT_ID"),
-		ClientSecret:  os.Getenv("LUMO_CLIENT_SECRET"),
+		BaseURL:       os.Getenv("LUMOAUTH_URL"),
+		Organization:  os.Getenv("LUMOAUTH_ORG_ID"),
+		ClientID:      os.Getenv("LUMOAUTH_CLIENT_ID"),
+		ClientSecret:  os.Getenv("LUMOAUTH_CLIENT_SECRET"),
 		SessionSecret: os.Getenv("SESSION_SECRET"),
 		CookieSecure:  lumoauth.Bool(os.Getenv("LOCAL_HTTP") != "1"),
 	})
@@ -165,7 +165,7 @@ package web
 import (
 	"net/http"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 // WithSession refreshes the session when needed, then loads it into the context.

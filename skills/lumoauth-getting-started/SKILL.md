@@ -80,12 +80,12 @@ curl -fsS https://app.lumoauth.dev/orgs/acme-corp/api/v1/.well-known/openid-conf
 | Sign a user in from a browser or mobile app | Public client: client ID + PKCE, no secret | Client ID is public |
 | Sign a user in from a server-rendered app | Confidential client: client ID + client secret (+ PKCE) | Secret on the server only |
 | Service calls an API without a user | Machine-to-machine application, client credentials grant | Server only |
-| Scripts, CI, the `lumo` CLI, server-side permission checks | Organization API key (`lmk_...`) with only the scopes that the job needs | Server or CI secret store only |
+| Scripts, CI, the `lumo` CLI, server-side permission checks | Organization API key (`lmk_...`) with only the scopes that the job needs. A permission check about a user needs `authz:check` | Server or CI secret store only |
 | AI agent | The agent's own credential (client secret, private key or workload identity) | Where the agent runs, never in a prompt |
 
 A client secret, an API key or an agent secret never goes into browser code, mobile code, a repository or a log. Read them from environment variables.
 
-The SDKs share these environment variable names: `LUMOAUTH_URL`, `LUMOAUTH_ORG_ID`, `LUMOAUTH_API_KEY`, and for agents `AGENT_CLIENT_ID` and `AGENT_CLIENT_SECRET`. The `lumo` CLI reads `LUMO_BASE_URL`, `LUMO_ORG` and `LUMO_API_KEY`. Each framework skill states the exact names that its code reads.
+The SDKs and the `lumo` CLI share these environment variable names: `LUMOAUTH_URL`, `LUMOAUTH_ORG_ID` and `LUMOAUTH_API_KEY`. For agents the SDKs also read `LUMOAUTH_AGENT_CLIENT_ID` and `LUMOAUTH_AGENT_CLIENT_SECRET`. Each framework skill states the exact names that its code reads.
 
 ## New project: scaffold it
 
@@ -116,7 +116,7 @@ Then continue in the matching skill (`lumoauth-nextjs`, `lumoauth-express`, `lum
 | Node.js API or service | `@lumoauth/backend` | `lumoauth-node-backend` |
 | FastAPI | `lumoauth[fastapi]` | `lumoauth-fastapi` |
 | Python (Flask, Django, scripts) | `lumoauth` | `lumoauth-python` |
-| Go | `github.com/lumoauth/lumo-auth-go` | `lumoauth-go` |
+| Go | `github.com/lumoauth/lumo-auth-go/v2` | `lumoauth-go` |
 | ASP.NET Core / .NET | `LumoAuth.AspNetCore` / `LumoAuth` | `lumoauth-aspnetcore` |
 | Spring Boot / Java | `io.lumoauth:lumo-auth-spring-boot-starter` / `io.lumoauth:lumo-auth-java` | `lumoauth-spring-boot` |
 | Laravel | `lumoauth/laravel` | `lumoauth-laravel` |

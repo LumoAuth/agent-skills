@@ -14,7 +14,7 @@ import (
 	"os"
 	"time"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {

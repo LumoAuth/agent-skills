@@ -177,7 +177,7 @@ CLI: `lumo tokens list [--user <id>] [--client <id>]`, `lumo tokens revoke <toke
 
 ```bash
 curl -s -X PATCH "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/settings/authentication" \
-  -H "Authorization: ApiKey $LUMO_API_KEY" \
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"session_timeout": 86400}'
 ```
@@ -208,7 +208,7 @@ lumo users create --email <email> [--name] [--given-name] [--family-name] [--use
                   [--password] [--phone] [--roles a,b] [--groups a,b] [--verified]
 lumo users update <user-id> [--name] [--email] [--given-name] [--family-name] [--phone]
                   [--picture] [--active=true|false] [--verified=true|false]
-lumo users delete <user-id>
+lumo users delete <user-id> --yes
 lumo users block <user-id>
 lumo users unblock <user-id>
 lumo users set-password <user-id> --password <password>

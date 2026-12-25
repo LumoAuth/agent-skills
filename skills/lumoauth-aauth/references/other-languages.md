@@ -3,7 +3,7 @@
 Each client does what `AAuthClient` from `@lumoauth/agent` does in `SKILL.md`. All of them read
 `LUMOAUTH_URL` (default `https://app.lumoauth.dev`) and `LUMOAUTH_ORG_ID`. None reads the private
 key from the environment: load the PEM from your secrets manager and pass it in. The examples use
-`AGENT_PRIVATE_KEY` as your own variable name.
+`LUMOAUTH_AGENT_PRIVATE_KEY` as your own variable name.
 
 | | Go | Java | .NET | PHP | Python |
 |---|---|---|---|---|---|
@@ -21,7 +21,7 @@ whole call; the other signers take the same value in their `signatureKey` option
 ## Go
 
 ```bash
-go get github.com/lumoauth/lumo-auth-go
+go get github.com/lumoauth/lumo-auth-go/v2
 ```
 
 ```go
@@ -36,7 +36,7 @@ import (
 	"net/http"
 	"os"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 const (
@@ -97,7 +97,7 @@ func main() {
 
 	client, err := lumoauth.NewAAuthClient(lumoauth.AAuthConfig{
 		AgentIdentifier: agentIdentifier,
-		PrivateKeyPEM:   os.Getenv("AGENT_PRIVATE_KEY"),
+		PrivateKeyPEM:   os.Getenv("LUMOAUTH_AGENT_PRIVATE_KEY"),
 		Kid:             kid,
 	})
 	if err != nil {
@@ -159,7 +159,7 @@ public class AAuthAgent {
 
         AAuthClient client = AAuthClient.builder()
             .agentIdentifier("https://my-agent.example.com")
-            .privateKeyPem(System.getenv("AGENT_PRIVATE_KEY"))
+            .privateKeyPem(System.getenv("LUMOAUTH_AGENT_PRIVATE_KEY"))
             .kid("key-1")
             .build();                    // reads LUMOAUTH_URL and LUMOAUTH_ORG_ID
 
@@ -202,7 +202,7 @@ string resourceToken = args[1];  // from the resource
 using var client = new AAuthClient(new AAuthClientOptions
 {
     AgentIdentifier = "https://my-agent.example.com",
-    PrivateKeyPem = Environment.GetEnvironmentVariable("AGENT_PRIVATE_KEY"),
+    PrivateKeyPem = Environment.GetEnvironmentVariable("LUMOAUTH_AGENT_PRIVATE_KEY"),
     Kid = "key-1",
 });                              // reads LUMOAUTH_URL and LUMOAUTH_ORG_ID
 
@@ -245,7 +245,7 @@ $agentToken = $argv[1];     // from /aauth/agent/issue
 $resourceToken = $argv[2];  // from the resource
 
 $lumo = new LumoAuth();     // reads LUMOAUTH_URL and LUMOAUTH_ORG_ID
-$aauth = new AAuthClient(getenv('AGENT_PRIVATE_KEY'), $lumo->http(), orgId: $lumo->orgId);
+$aauth = new AAuthClient(getenv('LUMOAUTH_AGENT_PRIVATE_KEY'), $lumo->http(), orgId: $lumo->orgId);
 
 $grant = $aauth->requestAuthorization(
     $resourceToken,

@@ -22,7 +22,7 @@ from lumoauth.fastapi import AccessTokenClaims, require_access_token
 
 app = FastAPI()
 
-ISSUER = f"{os.environ['LUMO_BASE_URL']}/orgs/{os.environ['LUMO_ORG_ID']}/api/v1"
+ISSUER = f"{os.environ['LUMOAUTH_URL']}/orgs/{os.environ['LUMOAUTH_ORG_ID']}/api/v1"
 AUDIENCE = os.environ["API_AUDIENCE"]
 
 # Build each dependency once, at import time. It holds the JWKS cache.
@@ -94,7 +94,7 @@ import os
 from lumoauth import AccessTokenVerifier
 from lumoauth.fastapi import require_access_token
 
-ISSUER = f"{os.environ['LUMO_BASE_URL']}/orgs/{os.environ['LUMO_ORG_ID']}/api/v1"
+ISSUER = f"{os.environ['LUMOAUTH_URL']}/orgs/{os.environ['LUMOAUTH_ORG_ID']}/api/v1"
 AUDIENCE = os.environ["API_AUDIENCE"]
 
 verifier = AccessTokenVerifier(ISSUER, AUDIENCE)
@@ -128,7 +128,7 @@ from fastapi import Depends, HTTPException
 
 from lumoauth.fastapi import AccessTokenClaims, require_access_token
 
-ISSUER = f"{os.environ['LUMO_BASE_URL']}/orgs/{os.environ['LUMO_ORG_ID']}/api/v1"
+ISSUER = f"{os.environ['LUMOAUTH_URL']}/orgs/{os.environ['LUMOAUTH_ORG_ID']}/api/v1"
 any_token = require_access_token(issuer=ISSUER, resource=os.environ["API_AUDIENCE"])
 
 
@@ -169,7 +169,7 @@ A token that was obtained with a DPoP proof carries `cnf.jkt`. It must arrive as
   from lumoauth.fastapi import require_access_token
 
   PUBLIC_ORIGIN = "https://api.example.com"
-  ISSUER = f"{os.environ['LUMO_BASE_URL']}/orgs/{os.environ['LUMO_ORG_ID']}/api/v1"
+  ISSUER = f"{os.environ['LUMOAUTH_URL']}/orgs/{os.environ['LUMOAUTH_ORG_ID']}/api/v1"
 
 
   def public_url(request: Request) -> str:
@@ -200,13 +200,13 @@ from fastapi import Depends, HTTPException
 from lumoauth import LumoAuth, LumoAuthError
 from lumoauth.fastapi import AccessTokenClaims, require_access_token
 
-ISSUER = f"{os.environ['LUMO_BASE_URL']}/orgs/{os.environ['LUMO_ORG_ID']}/api/v1"
+ISSUER = f"{os.environ['LUMOAUTH_URL']}/orgs/{os.environ['LUMOAUTH_ORG_ID']}/api/v1"
 any_token = require_access_token(issuer=ISSUER, resource=os.environ["API_AUDIENCE"])
 
 lumo = LumoAuth(
     api_key=os.environ["LUMOAUTH_API_KEY"],  # lmk_..., with the authz:check scope
-    org_id=os.environ["LUMO_ORG_ID"],
-    base_url=os.environ["LUMO_BASE_URL"],
+    org_id=os.environ["LUMOAUTH_ORG_ID"],
+    base_url=os.environ["LUMOAUTH_URL"],
 )
 
 

@@ -107,7 +107,7 @@ lumo dev list -o json
 lumo dev stop "$SLUG"
 ```
 
-The sandbox is another organization. Address it with `--org "$SLUG"` or `LUMO_ORG`. A login
+The sandbox is another organization. Address it with `--org "$SLUG"` or `LUMOAUTH_ORG_ID`. A login
 token is sent only to the organization that it was issued for, and an API key works only in
 its own organization. To run commands in the sandbox, the user signs in to it under its own
 profile:
@@ -133,7 +133,7 @@ The command registers a temporary webhook that is subscribed to every event, rea
 deliveries over a server-sent events stream, and posts each one to `--to`. It runs until
 Ctrl+C, then removes the temporary webhook. Run it in the background or in a second terminal
 and stop it when the test ends. If the process is killed without cleanup, a webhook with a
-`tunnel://` URL stays in `lumo webhooks list`; delete it with `lumo webhooks delete <id>`.
+`tunnel://` URL stays in `lumo webhooks list`; delete it with `lumo webhooks delete <id> --yes`.
 
 A forwarded request differs from a production delivery:
 
@@ -153,7 +153,7 @@ lumo init --framework next --dir ./my-app --org acme-corp --client-id <client-id
 
 | Flag | Purpose |
 |---|---|
-| `--framework <name>` | Required. `next`, `express`, `fastapi` or `go` |
+| `--framework <name>` | Required. `agent`, `next`, `express`, `fastapi` or `go` |
 | `--dir <path>` | Target directory, created when missing. Default: the current directory |
 | `--org <slug>` | Organization slug for the environment file. Default: the active profile's organization |
 | `--client-id <id>` | OAuth client ID for the environment file |
@@ -164,12 +164,13 @@ lumo init --framework next --dir ./my-app --org acme-corp --client-id <client-id
 | `next` | Next.js (App Router) with `@lumoauth/nextjs` | `.env.local` | `npm install && npm run dev` |
 | `express` | Express with `@lumoauth/express` | `.env` | `npm install && npm start` |
 | `fastapi` | FastAPI with the `lumoauth` Python package | `.env` | `pip install -r requirements.txt`, then `uvicorn main:app --reload --port 3000` |
-| `go` | Go (chi router) with `lumo-auth-go` | `.env` | `go mod tidy && go run .` |
+| `go` | Go (chi router) with `github.com/lumoauth/lumo-auth-go/v2` | `.env` | `go mod tidy && go run .` |
+| `agent` | Python agent with no stored secret | `.env` | `lumo agents enroll`, then `pip install -r requirements.txt` and `python agent.py` |
 
 The command writes files only; it changes nothing in the organization. The environment file
 holds the organization slug, the base URL of the active profile (US when no profile exists)
 and the client ID. The `express`, `fastapi` and `go` starters also get a generated
-`SESSION_SECRET` and an empty `LUMO_CLIENT_SECRET` line that the user fills in. Without
+`SESSION_SECRET` and an empty `LUMOAUTH_CLIENT_SECRET` line that the user fills in. Without
 `--client-id` the file holds a placeholder: set the client ID before the first sign-in. The
 generated `.gitignore` is part of the starter; do not commit the environment file.
 
@@ -209,6 +210,7 @@ lumo api <METHOD> <PATH> [--data '<json>'] [--query key=value ...] [--raw]
 | `-d, --data '<json>'` | JSON request body. Invalid JSON is rejected before the request |
 | `-Q, --query key=value` | Query parameter. Repeatable |
 | `--raw` | Treats the path as relative to the base URL |
+| `-y, --yes` | Sends a `DELETE` without a question. Without a terminal, a `DELETE` needs it. Release 2.0.0 and earlier do not know the flag |
 
 Path resolution:
 

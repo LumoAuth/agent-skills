@@ -76,7 +76,7 @@ Merge the `scheme` key into the existing `app.json`. The scheme must be the one 
 
 ```bash
 # .env
-EXPO_PUBLIC_LUMOAUTH_DOMAIN=https://app.lumoauth.dev
+EXPO_PUBLIC_LUMOAUTH_URL=https://app.lumoauth.dev
 EXPO_PUBLIC_LUMOAUTH_ORG_ID=acme-corp
 EXPO_PUBLIC_LUMOAUTH_CLIENT_ID=your-client-id
 ```

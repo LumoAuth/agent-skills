@@ -204,7 +204,7 @@ The `@lumo` expressions need no such bean. Prefer them in new code.
 | Authentication | Permission and relation checks | ABAC checks |
 |---|---|---|
 | Bearer token (the authentication's credentials are an OAuth2 token) | A client that sends that token. The question is about the caller. | The same token. It needs `abac:read`. |
-| OIDC browser login, or any other authentication | The `LumoAuth` bean (API key), with the principal's name as the subject. A name of `agent_<id>` is checked as that agent. The key needs the `authz:check` scope, or its owner the `authz.check` permission. | The user's access token from the `UserAccessTokenResolver`. With the OAuth2 client on the classpath, the starter reads it from the login's `OAuth2AuthorizedClient` and refreshes it when it has expired. |
+| OIDC browser login, or any other authentication | The `LumoAuth` bean (API key), with the principal's name as the subject. A name of `agent_<id>` is checked as that agent. The key needs the `authz:check` scope. | The user's access token from the `UserAccessTokenResolver`. With the OAuth2 client on the classpath, the starter reads it from the login's `OAuth2AuthorizedClient` and refreshes it when it has expired. |
 
 The SDK never sends the API key to the ABAC routes, because those routes do not accept API keys.
 When no user token is found, `abac` returns false and logs the reason.

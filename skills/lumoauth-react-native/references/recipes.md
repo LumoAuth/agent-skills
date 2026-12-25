@@ -89,7 +89,7 @@ export function DocumentActions() {
 }
 ```
 
-The client caches `permissions.check` results in memory for 5 minutes. `signOut()` in the module clears the cache.
+The client keeps no `permissions.check` result by default. With the `cache` option it keeps results for at most 60 seconds, and `signOut()` in the module clears them.
 
 ## Relationship and attribute checks
 

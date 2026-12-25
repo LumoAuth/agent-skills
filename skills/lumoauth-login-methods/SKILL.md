@@ -83,13 +83,13 @@ Admin API paths are relative to `{base}/orgs/{orgId}/api/v1`.
 ### 1. Read the current state
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 lumo settings get authentication -o json
 lumo settings get branding -o json
 lumo social list -o json
 ```
 
-For the EU region, also set `LUMO_BASE_URL=https://eu.app.lumoauth.dev`.
+For the EU region, also set `LUMOAUTH_URL=https://eu.app.lumoauth.dev`.
 
 ### 2. Set the password policy
 
@@ -146,7 +146,7 @@ The magic link opens a confirmation page. The user is signed in only after press
 
 ```bash
 curl -sS -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/social-providers" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d "{
     \"provider\": \"google\",
@@ -174,7 +174,7 @@ Later changes:
 lumo api POST /social-providers/google/disable
 lumo api POST /social-providers/google/enable
 lumo api PATCH /social-providers/google --data '{"displayName":"Google Workspace"}'
-lumo social delete google
+lumo social delete google --yes
 ```
 
 `{providerId}` in a path is the numeric ID or the provider key (`google`). Read [references/social-providers.md](references/social-providers.md) for every field, default roles, the rules for linking a social identity to an existing account, and Apple and Microsoft specifics.

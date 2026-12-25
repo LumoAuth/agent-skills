@@ -22,8 +22,8 @@ Create the key in the portal under **API keys** (`/orgs/{orgId}/portal/settings/
 import { LumoAuthBackend } from '@lumoauth/express';
 
 export const lumo = new LumoAuthBackend({
-  baseUrl: process.env.LUMO_BASE_URL!,
-  orgId: process.env.LUMO_ORG_ID!,
+  baseUrl: process.env.LUMOAUTH_URL!,
+  orgId: process.env.LUMOAUTH_ORG_ID!,
   secretKey: process.env.LUMOAUTH_API_KEY!,
 });
 ```
@@ -129,8 +129,8 @@ export function lumoForUser(req: Request): LumoAuthBackend | null {
   const token = (req.session as unknown as LumoSession).__lumoAuth?.tokens?.access_token;
   if (!token) return null;
   return new LumoAuthBackend({
-    baseUrl: process.env.LUMO_BASE_URL!,
-    orgId: process.env.LUMO_ORG_ID!,
+    baseUrl: process.env.LUMOAUTH_URL!,
+    orgId: process.env.LUMOAUTH_ORG_ID!,
     secretKey: token,
     cache: false, // the client is used for one request
   });
@@ -167,7 +167,7 @@ Request the scope at sign-in: `lumoAuthMiddleware({ ..., scope: 'openid profile 
 
 ## The permission cache
 
-`LumoAuthBackend` caches the result of `permissions.check()` in memory, per process: 5 minutes and 1,000 entries by default. A role change in LumoAuth can therefore take up to 5 minutes to reach a running process.
+`LumoAuthBackend` keeps no result of `permissions.check()` by default, so a role change in LumoAuth counts at the next check. The `cache` option keeps results in memory, per process, for at most 60 seconds and 1,000 entries. A role change can then take that long to reach a running process.
 
 - Shorter window: `new LumoAuthBackend({ ..., cache: { ttl: 30_000 } })` (milliseconds).
 - No cache: `cache: false`.

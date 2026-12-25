@@ -167,7 +167,7 @@ Portal: **Settings → Integrations → Directory sync (LDAP/AD) → Add LDAP/AD
 A federated link decides which external identity signs in as an account. Every change signs the user out everywhere, emails the user and is audited. Show the user each command before running it.
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 lumo users identities list jane@example.com
 lumo users identities link jane@example.com --saml-idp 7 --name-id jane@example.com
 lumo users identities link jane@example.com --ldap-config 1 --dn "uid=jane,ou=people,dc=example,dc=com"

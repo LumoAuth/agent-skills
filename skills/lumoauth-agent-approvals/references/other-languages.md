@@ -37,7 +37,7 @@ When no prompt was delivered, `create` returns the status `email_fallback_sent` 
 ## Go
 
 ```bash
-go get github.com/lumoauth/lumo-auth-go
+go get github.com/lumoauth/lumo-auth-go/v2
 ```
 
 Requires Go 1.22 or later.
@@ -52,7 +52,7 @@ import (
 	"log"
 	"os"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {

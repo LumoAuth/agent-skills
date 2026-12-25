@@ -3,14 +3,14 @@ name: lumoauth-cli
 description: >-
   Manages a LumoAuth organization from a terminal with the `lumo` command line (LumoAuth CLI).
   Covers install (Homebrew, Scoop, winget, install script), authentication (`lumo login` device
-  flow, API key with LUMO_API_KEY and LUMO_ORG, profiles, least-privilege scopes), `lumo doctor`
+  flow, API key with LUMOAUTH_API_KEY and LUMOAUTH_ORG_ID, profiles, least-privilege scopes), `lumo doctor`
   and `lumo whoami`, JSON output and exit codes for scripts and AI agents, and every command
-  group: users, roles, permissions, groups, apps (OAuth clients), agents, mcp, webhooks and
-  deliveries, sessions, tokens, settings, social, mfa, logs (audit logs), org, identities, dev
-  (sandbox organizations), tunnel, init, migrate, api (raw endpoint access), config, profile,
-  completion, upgrade. Use when the user asks to list, create, change or delete LumoAuth users,
-  roles, OAuth applications, AI agents, webhooks or settings from a shell, a script or a CI
-  job, to "use the lumo CLI", to fix a `lumo` 401 or 403 error, or to call an Admin API
+  group: users, roles, permissions, groups, apps (OAuth clients), agents, mcp (doctor, tools,
+  grants), approvals, limits, records (signed action records), tether, webhooks, sessions,
+  tokens, settings, social, mfa, logs (audit logs), org, identities, dev, tunnel, init, migrate,
+  api (raw endpoint access), config, profile, upgrade. Use when the user asks to list, create,
+  change or delete LumoAuth users, roles, OAuth applications, AI agents, webhooks or settings
+  from a shell, a script or a CI job, to check an MCP server, to "use the lumo CLI", to fix a `lumo` 401 or 403 error, or to call an Admin API
   endpoint with `lumo api`.
 license: MIT
 metadata:
@@ -58,15 +58,17 @@ Rules for the whole session:
 - **Show before you change.** Before you run a command that creates, changes or deletes
   something in the organization, show the user the exact command and wait for approval. This
   covers `create`, `update`, `delete`, `set`, `block`, `unblock`, `enable`, `disable`,
-  `revoke`, `rotate-*`, `remove`, `link`, `unlink`, `tap`, `token`, `replay`, `dev start`,
+  `suspend`, `deactivate`, `enroll`, `approve`, `deny`, `kind`, `apply`, `clear`, `revoke`, `rotate-*`, `remove`, `link`, `unlink`, `tap`, `token`, `replay`, `dev start`,
   `dev stop`, `migrate`, and `lumo api` with `POST`, `PUT`, `PATCH` or `DELETE`. Read commands
   (`list`, `get`, `whoami`, `doctor`, `stats`, `coverage`) need no approval.
 - **Pass `-o json` on every command whose output you parse.** Without `-o` the output is a
   table for people. Do not rely on automatic detection of a pipe.
+- **A review is the decision of a person.** Run `lumo approvals approve`, `lumo approvals deny`
+  or `lumo mcp tools approve` only after the user read that request or definition and decided.
 - **Keep secrets out of the conversation and out of logs.** Read the API key from the
   environment. Commands that print a credential once (`agents create`,
   `agents rotate-credentials`, `agents token`, `apps rotate-secret`, `webhooks create`,
-  `users tap`) must write it to a secret store or a file that the user chose, not to a log.
+  `users tap`, `mcp servers key create`, `tether enrollment-tokens create`) must write it to a secret store or a file that the user chose, not to a log.
 
 ## Steps
 
@@ -103,9 +105,9 @@ portal and selects only the scopes that the job needs. Export it in the shell; d
 it into a file in the repository.
 
 ```bash
-export LUMO_API_KEY="lmk_..."          # the user supplies the value
-export LUMO_ORG="acme-corp"
-export LUMO_BASE_URL="https://app.lumoauth.dev"   # EU: https://eu.app.lumoauth.dev
+export LUMOAUTH_API_KEY="lmk_..."          # the user supplies the value
+export LUMOAUTH_ORG_ID="acme-corp"
+export LUMOAUTH_URL="https://app.lumoauth.dev"   # EU: https://eu.app.lumoauth.dev
 ```
 
 **Browser sign-in (a person at the keyboard).** `lumo login` starts the OAuth 2.0 device
@@ -175,10 +177,10 @@ until `meta.hasNextPage` is `false`.
 | Exit code | Meaning | What to do |
 |---|---|---|
 | 0 | Success | Continue |
-| 1 | General failure (also: a failed `doctor` check, a denied `mcp check-tool`, a failed row in `migrate auth0`) | Read the message |
+| 1 | General failure (also: a failed `doctor` or `mcp doctor` check, a failed `records verify`, a denied `mcp check-tool`, a failed row in `migrate auth0`) | Read the message |
 | 2 | Not authenticated or not authorized (HTTP 401 or 403) | Run `lumo doctor -o json`; read `hint` |
 | 3 | Not found (HTTP 404) | Check the ID and the organization |
-| 4 | Invalid input (HTTP 400, 409 or 422) | Fix the flags or the body; 409 means that the resource exists |
+| 4 | Invalid input (HTTP 400, 409 or 422) | Fix the flags or the body; 409 means that the resource exists or changed |
 | 5 | Rate limited (HTTP 429) | Wait, then retry with a growing delay |
 
 With `-o json`, a failure is printed on standard output as:
@@ -207,7 +209,9 @@ lumo api PATCH /organization --data '{"settings":{"timezone":"Europe/Berlin"}}' 
 
 A path such as `/users` is relative to the Admin API of the active organization. A path that
 starts with `/orgs/`, `/api/` or `/.well-known/` is sent as given, relative to the base URL.
-Pass only LumoAuth paths: the command attaches the credential to the request.
+Pass only LumoAuth paths: the command attaches the credential to the request. A `DELETE` needs
+`--yes` without a terminal. Release 2.0.0 and earlier do not know that flag: when
+`lumo api --help` does not list `--yes`, leave it out.
 
 ## Command map
 
@@ -217,10 +221,14 @@ Pass only LumoAuth paths: the command attaches the credential to the request.
 | `users` | `list`, `get`, `create`, `update`, `delete`, `block`, `unblock`, `set-password`, `roles get\|set`, `groups get\|set`, `authenticators list\|remove`, `tap`, `identities list\|link\|unlink` |
 | `roles` | `list`, `get`, `create`, `update`, `delete` |
 | `permissions` | `list`, `get`, `create`, `update`, `delete` |
-| `groups` | `list`, `get`, `create`, `update`, `delete`, `members list\|add\|remove` |
+| `groups` | `list`, `get`, `create`, `update`, `delete`, `members list\|add\|remove`, `roles get\|set\|add\|remove` |
 | `apps` (OAuth clients) | `list`, `get`, `create`, `update`, `delete`, `rotate-secret` |
-| `agents` | `list`, `get`, `create`, `update`, `delete`, `enable`, `disable`, `rotate-credentials`, `token` |
-| `mcp` | `servers`, `discovery`, `test`, `check-tool` |
+| `agents` | `list`, `get`, `create`, `enroll`, `enrollments`, `update`, `delete`, `enable`, `suspend`, `deactivate`, `rotate-credentials`, `token`, `budget show\|set\|clear`, `stops list\|show\|rules`, `kill-switch test` |
+| `mcp` | `servers list\|get\|create\|update\|delete`, `servers key create\|delete`, `tools list\|approve\|kind`, `grants list\|set\|remove\|users\|preset`, `doctor`, `discovery`, `test`, `check-tool` |
+| `approvals`, `jit` | `list`, `show`, `approve`, `deny`; `jit task evaluate` |
+| `limits` | `list`, `show`, `set`, `remove` |
+| `records` (action records) | `list`, `show`, `export`, `verify` |
+| `tether` (coding agents) | `mode`, `devices`, `rules`, `enrollment-tokens`, `sessions`, `events`, `settings` |
 | `webhooks` | `list`, `get`, `create`, `update`, `delete`, `deliveries list\|get\|replay` |
 | `sessions` | `list`, `revoke`, `revoke-all` |
 | `tokens` | `list`, `revoke` |
@@ -232,7 +240,7 @@ Pass only LumoAuth paths: the command attaches the credential to the request.
 | `identities` | `legacy-saml` |
 | `dev` (sandbox organizations) | `start`, `list`, `stop` |
 | `tunnel` | forwards webhook events to a local URL |
-| `init` | scaffolds a starter project (`next`, `express`, `fastapi`, `go`) |
+| `init` | scaffolds a starter project (`agent`, `next`, `express`, `fastapi`, `go`) |
 | `migrate` | `auth0` |
 | `api` | `lumo api <METHOD> <PATH>` |
 | `config` | `init`, `show`, `set` |
@@ -245,6 +253,9 @@ Open the reference file for the group before you write a command with flags:
   sub-commands, `roles`, `permissions`, `groups`, `sessions`, `tokens`, `mfa`, `identities`.
 - [references/apps-agents-webhooks-commands.md](references/apps-agents-webhooks-commands.md):
   `apps`, `agents`, `mcp`, `webhooks`, `social`.
+- [references/agent-security-commands.md](references/agent-security-commands.md): `approvals`,
+  `jit`, `limits`, `records`, `tether`, `agents budget`, `agents stops`, `mcp tools`,
+  `mcp grants`.
 - [references/org-and-developer-commands.md](references/org-and-developer-commands.md):
   `org`, `settings` and the `--set` syntax, `logs`, `dev`, `tunnel`, `init`, `migrate`,
   `api`, `completion`, `upgrade`.
@@ -266,17 +277,17 @@ version. When this skill and `--help` disagree, follow `--help`.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Output is a table and `jq` fails | No `-o json` | Add `-o json`, or export `LUMO_OUTPUT_FORMAT=json` |
-| `lumo login` waits on a prompt | No `--org` or no base URL | Pass `--org` and `--base-url`, or set `LUMO_BASE_URL` |
-| Exit code 2, `not authenticated` | No login token and no API key | Run `lumo login`, or export `LUMO_API_KEY` |
+| Output is a table and `jq` fails | No `-o json` | Add `-o json`, or export `LUMOAUTH_OUTPUT_FORMAT=json` |
+| `lumo login` waits on a prompt | No `--org` or no base URL | Pass `--org` and `--base-url`, or set `LUMOAUTH_URL` |
+| Exit code 2, `not authenticated` | No login token and no API key | Run `lumo login`, or export `LUMOAUTH_API_KEY` |
 | 403 right after `lumo login` | The token has no admin scope: `--scope` was narrowed, or an administrator narrowed the scopes of the `lumoauth-cli` client | Read `hint`; sign in again with the named scope, or use an API key |
 | `invalid_scope` on `lumo login` | The organization's CLI client does not allow a requested scope | Narrow `--scope`, or an administrator allows the scope under Applications, LumoAuth CLI |
 | 403 with a key that can `list` | The key holds a `:read` scope only | Create a key that also holds the `:write` scope for that resource |
 | 403 with `required_permissions` in `details` | The signed-in user, or the person who created the API key, does not hold that permission | An administrator grants the permission, or creates the key |
-| A command runs against the wrong organization | A stored profile, `LUMO_ORG` or the config file selects another organization | Check `lumo whoami -o json`; pass `--org`, or `lumo profile use <name>` |
-| The API key in `LUMO_API_KEY` is ignored | A valid login token exists for the same organization and is sent first | `lumo logout`, or select a profile that has no token |
+| A command runs against the wrong organization | A stored profile, `LUMOAUTH_ORG_ID` or the config file selects another organization | Check `lumo whoami -o json`; pass `--org`, or `lumo profile use <name>` |
+| The API key in `LUMOAUTH_API_KEY` is ignored | A valid login token exists for the same organization and is sent first | `lumo logout`, or select a profile that has no token |
 | 404 from `lumo api` | The path was resolved against the Admin API | Start the path with `/orgs/<slug>/api/v1/...` for a route outside the Admin API, or pass `--raw` |
-| `refusing to remove ... without confirmation` | A destructive command ran without a terminal | Add `--yes` after the user approved the command |
+| `refusing to ... without confirmation` | A destructive command ran without a terminal | Add `--yes` after the user approved the command |
 | `step_up_required` on `users tap` or `users identities link` | With a login token, the server requires a fresh MFA check of the caller | Pass the ID of an approved step-up challenge with `--mfa-challenge`, or use an API key |
 | `403 feature_not_in_plan` on `lumo dev start` | The plan does not include sandbox organizations | Availability depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix) |
 
@@ -299,10 +310,12 @@ version. When this skill and `--help` disagree, follow `--help`.
   a profile, a scope or the output format is the problem.
 - [references/identity-commands.md](references/identity-commands.md)
 - [references/apps-agents-webhooks-commands.md](references/apps-agents-webhooks-commands.md)
+- [references/agent-security-commands.md](references/agent-security-commands.md)
 - [references/org-and-developer-commands.md](references/org-and-developer-commands.md)
 - https://docs.lumoauth.dev/cli/ (overview), https://docs.lumoauth.dev/cli/install,
   https://docs.lumoauth.dev/cli/login, https://docs.lumoauth.dev/cli/auth,
   https://docs.lumoauth.dev/cli/doctor, https://docs.lumoauth.dev/cli/dev,
   https://docs.lumoauth.dev/cli/tunnel, https://docs.lumoauth.dev/cli/init,
-  https://docs.lumoauth.dev/cli/identities, https://docs.lumoauth.dev/cli/migrate
+  https://docs.lumoauth.dev/cli/identities, https://docs.lumoauth.dev/cli/migrate,
+  https://docs.lumoauth.dev/cli/mcp-doctor, https://docs.lumoauth.dev/cli/agent-enrollment
 - https://docs.lumoauth.dev/api-reference/authentication (scopes and permissions per endpoint)

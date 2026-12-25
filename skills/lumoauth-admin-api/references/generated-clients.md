@@ -74,11 +74,11 @@ npm install @lumoauth/api-client
 import { AdminUsersApi, Configuration } from "@lumoauth/api-client";
 
 const configuration = new Configuration({
-  basePath: process.env.LUMO_BASE_URL ?? "https://app.lumoauth.dev",
-  apiKey: process.env.LUMO_API_KEY,
+  basePath: process.env.LUMOAUTH_URL ?? "https://app.lumoauth.dev",
+  apiKey: process.env.LUMOAUTH_API_KEY,
 });
 const users = new AdminUsersApi(configuration);
-const orgId = process.env.LUMO_ORG ?? "";
+const orgId = process.env.LUMOAUTH_ORG_ID ?? "";
 
 // Each method takes one request object and returns an axios response.
 const first = await users.listUsers({ orgId });
@@ -148,13 +148,13 @@ import os
 import lumoauth_api_client
 
 configuration = lumoauth_api_client.Configuration(
-    host=os.environ.get("LUMO_BASE_URL", "https://app.lumoauth.dev"),
+    host=os.environ.get("LUMOAUTH_URL", "https://app.lumoauth.dev"),
 )
-configuration.api_key["ApiKeyAuth"] = os.environ["LUMO_API_KEY"]
+configuration.api_key["ApiKeyAuth"] = os.environ["LUMOAUTH_API_KEY"]
 
 with lumoauth_api_client.ApiClient(configuration) as api_client:
     users = lumoauth_api_client.AdminUsersApi(api_client)
-    first_page = users.list_users(os.environ["LUMO_ORG"])
+    first_page = users.list_users(os.environ["LUMOAUTH_ORG_ID"])
     print(first_page)
 ```
 
@@ -210,10 +210,10 @@ func main() {
 
 	// The API key goes into the ApiKeyAuth scheme, which is sent as X-API-Key.
 	ctx := context.WithValue(context.Background(), lumoauthclient.ContextAPIKeys, map[string]lumoauthclient.APIKey{
-		"ApiKeyAuth": {Key: os.Getenv("LUMO_API_KEY")},
+		"ApiKeyAuth": {Key: os.Getenv("LUMOAUTH_API_KEY")},
 	})
 
-	users, httpResponse, err := client.AdminUsersAPI.ListUsers(ctx, os.Getenv("LUMO_ORG")).Execute()
+	users, httpResponse, err := client.AdminUsersAPI.ListUsers(ctx, os.Getenv("LUMOAUTH_ORG_ID")).Execute()
 	if err != nil {
 		status := 0
 		if httpResponse != nil {

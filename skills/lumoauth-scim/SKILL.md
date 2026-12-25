@@ -116,7 +116,7 @@ The policy is enforced on every SCIM call. A call that the policy does not allow
 The API takes these keys inside an `inbound` object. With the CLI, use dotted keys so that the body is nested correctly:
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 lumo settings get scim -o json
 lumo settings update scim \
   --set inbound.allow_user_deletion=false \

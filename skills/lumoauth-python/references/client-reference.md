@@ -38,17 +38,17 @@ Environment variables that the package reads:
 |---|---|
 | `LUMOAUTH_URL`, `LUMOAUTH_ORG_ID` | `LumoAuth` and `LumoAuthAgent` |
 | `LUMOAUTH_API_KEY` | `LumoAuth` |
-| `AGENT_CLIENT_ID`, `AGENT_CLIENT_SECRET` | `LumoAuthAgent` |
+| `LUMOAUTH_AGENT_CLIENT_ID`, `LUMOAUTH_AGENT_CLIENT_SECRET` | `LumoAuthAgent` |
 
 ## Credentials and what they may call
 
 | Call | API key (`lmk_...`) | User access token |
 |---|---|---|
 | `permissions.check*` about the caller | yes | yes |
-| `permissions.check*` with `user_id` or `agent_id` | with the `authz:check` scope | with the `authz:check` scope or the `authz.check` permission |
+| `permissions.check*` with `user_id` or `agent_id` | with the `authz:check` scope | with the `authz:check` scope |
 | `permissions.list()`, `list_slugs()` | no (`403`) | needs the `authz:read` scope |
 | `zanzibar.check` about the caller | yes | yes |
-| `zanzibar.check` about another subject, `zanzibar.expand` | with `authz:check` | with `authz:check` or `authz.check` |
+| `zanzibar.check` about another subject, `zanzibar.expand` | with `authz:check` | with `authz:check` |
 | `abac.*` checks and reads | no (`401`) | needs `abac:read` |
 | `abac.set_*` | no | needs `abac:write` and the `abac.manage` permission |
 | `auth.userinfo()` | no | yes; the token needs the `openid` scope |
@@ -121,7 +121,7 @@ There is no PKCE helper and no session handling: the app creates the verifier, t
 
 ## Agent namespaces
 
-These namespaces serve code that acts as an AI agent. Most of their calls need an agent credential, and LumoAuth rejects API keys on them. Agent code normally uses `LumoAuthAgent`, which signs in with `AGENT_CLIENT_ID` and `AGENT_CLIENT_SECRET` and renews its token.
+These namespaces serve code that acts as an AI agent. Most of their calls need an agent credential, and LumoAuth rejects API keys on them. Agent code normally uses `LumoAuthAgent`, which signs in with `LUMOAUTH_AGENT_CLIENT_ID` and `LUMOAUTH_AGENT_CLIENT_SECRET` and renews its token.
 
 | Namespace | Methods | Skill |
 |---|---|---|

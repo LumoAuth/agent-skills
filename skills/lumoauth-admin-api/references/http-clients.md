@@ -137,9 +137,9 @@ Usage (`example.ts`):
 import { createAdminClient, LumoAuthApiError } from "./lumoauth-admin.ts";
 
 const admin = createAdminClient({
-  baseUrl: process.env.LUMO_BASE_URL ?? "https://app.lumoauth.dev",
-  orgId: process.env.LUMO_ORG ?? "",
-  apiKey: process.env.LUMO_API_KEY ?? "",
+  baseUrl: process.env.LUMOAUTH_URL ?? "https://app.lumoauth.dev",
+  orgId: process.env.LUMOAUTH_ORG_ID ?? "",
+  apiKey: process.env.LUMOAUTH_API_KEY ?? "",
 });
 
 interface User {
@@ -174,7 +174,7 @@ try {
 }
 ```
 
-Run it with `LUMO_BASE_URL`, `LUMO_ORG` and `LUMO_API_KEY` in the environment. Node.js
+Run it with `LUMOAUTH_URL`, `LUMOAUTH_ORG_ID` and `LUMOAUTH_API_KEY` in the environment. Node.js
 22.18 or later runs the `.ts` files directly (`node example.ts`); with an older version,
 compile them with the project's TypeScript setup. The example uses top-level `await`, so
 the project must use ES modules (`"type": "module"` in `package.json`).
@@ -274,9 +274,9 @@ class AdminClient:
 
 if __name__ == "__main__":
     admin = AdminClient(
-        base_url=os.environ.get("LUMO_BASE_URL", "https://app.lumoauth.dev"),
-        org_id=os.environ["LUMO_ORG"],
-        api_key=os.environ["LUMO_API_KEY"],
+        base_url=os.environ.get("LUMOAUTH_URL", "https://app.lumoauth.dev"),
+        org_id=os.environ["LUMOAUTH_ORG_ID"],
+        api_key=os.environ["LUMOAUTH_API_KEY"],
     )
 
     # Read: every user (scope admin:users:read).

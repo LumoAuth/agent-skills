@@ -15,7 +15,7 @@ output you parse. Show the user each command in a "changes" row before you run i
 | `lumo users get <user-id-or-email>` | no | |
 | `lumo users create` | yes | `--email` (required), `--name`, `--given-name`, `--family-name`, `--username` (defaults to the email), `--password`, `--phone`, `--roles <slug,...>`, `--groups <slug,...>`, `--verified` |
 | `lumo users update <user-id>` | yes | `--name`, `--email`, `--given-name`, `--family-name`, `--phone`, `--picture <url>`, `--active` / `--active=false`, `--verified` / `--verified=false`. At least one flag |
-| `lumo users delete <user-id>` | yes | No confirmation prompt. Confirm with the user first |
+| `lumo users delete <user-id>` | yes | `-y, --yes`. Without a terminal the command refuses to run without `--yes`. Confirm with the user first |
 | `lumo users block <user-id>` | yes | |
 | `lumo users unblock <user-id>` | yes | |
 | `lumo users set-password <user-id>` | yes | `--password` (required). The password must pass the organization's password policy |
@@ -114,7 +114,7 @@ the user before the real run. Each relinked user is signed out and notified.
 | `lumo roles get <role-id-or-slug>` | no | |
 | `lumo roles create` | yes | `--name` (required), `--description`, `--permissions <slug,...>` |
 | `lumo roles update <role-id>` | yes | `--name`, `--description`, `--permissions <slug,...>` |
-| `lumo roles delete <role-id>` | yes | |
+| `lumo roles delete <role-id>` | yes | `-y, --yes`. Without a terminal the command refuses to run without `--yes` |
 
 ## `permissions` (aliases `permission`, `perms`, `perm`)
 
@@ -124,7 +124,7 @@ the user before the real run. Each relinked user is signed out and notified.
 | `lumo permissions get <permission-id-or-slug>` | no | |
 | `lumo permissions create` | yes | `--slug` (required, for example `document.edit`), `--name` (defaults to the slug), `--description` |
 | `lumo permissions update <permission-id>` | yes | `--name`, `--description` |
-| `lumo permissions delete <permission-id>` | yes | |
+| `lumo permissions delete <permission-id>` | yes | `-y, --yes`. Without a terminal the command refuses to run without `--yes` |
 
 A 409 on `create` means that the slug exists or shadows a system permission.
 
@@ -136,19 +136,12 @@ A 409 on `create` means that the slug exists or shadows a system permission.
 | `lumo groups get <group-id-or-slug>` | no | |
 | `lumo groups create` | yes | `--name` (required), `--description` |
 | `lumo groups update <group-id>` | yes | `--name`, `--description` |
-| `lumo groups delete <group-id>` | yes | |
+| `lumo groups delete <group-id>` | yes | `-y, --yes`. Without a terminal the command refuses to run without `--yes` |
 | `lumo groups members list <group-id>` | no | |
 | `lumo groups members add <group-id> --users <id-or-email,...>` | yes | |
-
-To remove one member, call the endpoint directly. The Admin API removes one user per
-request, by user ID:
-
-```bash
-lumo api DELETE /groups/<group-id>/members/<user-id> -o json
-```
-
-`lumo groups members remove <group-id> --users ...` exists, but it does not send the
-`--users` values to the server. Do not rely on it.
+| `lumo groups members remove <group-id> --users <id-or-email,...>` | yes | Sends one request per user. When one fails, the message names the users that were removed before it |
+| `lumo groups roles get <group-id>` | no | |
+| `lumo groups roles set\|add\|remove <group-id>` | yes | Read `lumo groups roles --help` for the flags |
 
 ## `sessions` (alias `session`) and `tokens` (alias `token`)
 

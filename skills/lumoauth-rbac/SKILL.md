@@ -58,7 +58,7 @@ The API key needs these scopes. Ask the user to create the key with only the sco
 
 An API key acts as the user who created it. The key stops working for a task when its creator loses the permission for that task.
 
-The `lumo` CLI reads `LUMO_ORG`, `LUMO_API_KEY` and `LUMO_BASE_URL`, or the `--org`, `--api-key` and `--base-url` flags. For installation and login use `lumoauth-cli`.
+The `lumo` CLI reads `LUMOAUTH_ORG_ID`, `LUMOAUTH_API_KEY` and `LUMOAUTH_URL`, or the `--org`, `--api-key` and `--base-url` flags. For installation and login use `lumoauth-cli`.
 
 ## Steps
 
@@ -146,7 +146,7 @@ lumo groups members list finance
 
 - `PUT /groups/{group}/roles` replaces the group's roles with the role slugs that you pass.
 - `lumo groups members add` takes user IDs or emails, comma-separated.
-- To remove one member, call `lumo api DELETE /groups/finance/members/{userId}`. The `lumo groups members remove` command does not send the user to the server.
+- `lumo groups members remove finance --users <user-id-or-email>` removes members. It takes the same comma-separated list.
 - Read the group slug from the JSON output of `lumo groups create` or `lumo groups list`.
 
 A group that carries the Tenant Admin role makes every member an administrator. Do not put that role on a group that an identity provider or SCIM manages. The server refuses it.
@@ -200,7 +200,7 @@ Without `userId` / `user_id`, the check is about the caller. For an API key the 
 
 For Go, PHP, .NET, Java, the browser client and the bulk, any and all variants, read [references/sdk-calls.md](references/sdk-calls.md).
 
-`@lumoauth/backend` and `@lumoauth/client` cache `check` and `checkBulk` results in memory for 5 minutes by default. A role change can take that long to show. Pass `cache: false` or `cache: { ttl: 30_000 }` to the constructor when the application needs a shorter delay.
+No SDK keeps a check result by default, so a role change counts at the next check. `@lumoauth/backend` and `@lumoauth/client` accept `cache: { ttl: 30_000 }` (milliseconds, at most 60000). A role change can then take that long to show.
 
 ### 7. Hide UI by permission (hint only)
 
@@ -243,7 +243,7 @@ Prefer the permission check of step 6. Role names in a token are as old as the t
 
 ```bash
 curl -s -X POST "https://app.lumoauth.dev/api/v1/authz/check" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"permission":"reports.edit","subject":{"type":"user","id":"0192f0c4-6c1b-7d4e-9a51-2f1e8f6c3b20"}}'
 ```
@@ -264,7 +264,7 @@ The answer is `{"allowed": true, "permission": "reports.edit", "subject_type": "
 | `lumo roles update --permissions` reports success and nothing changes | The update route reads only name and description | Use `lumo api PUT /roles/{slug}/permissions` |
 | `400` "This slug is reserved for a system permission" | The slug is in a built-in namespace such as `users.` or `settings.` | Use a resource name of the application |
 | A user lost roles after `lumo users roles set` | The command replaces the full set | Read the roles first and pass all of them, or add one role with `POST /users/{id}/roles` |
-| A role change does not show in the app for some minutes | The JS SDK caches check results for 5 minutes | Lower the cache `ttl` or pass `cache: false` |
+| A role change does not show in the app at once | The JS client was created with the `cache` option | Lower the `ttl` or remove the option |
 | The code tests `roles.includes('editor')` and never matches | The `roles` claim is off for the application, or the value is `ROLE_TENANT_ROLE_EDITOR` | Enable **User roles** for the application and match the real value, or use a permission check |
 | `403 forbidden` with `details.required_scopes: ["authz:read"]` on `permissions.list()` | The route needs a user access token with `authz:read`. An API key cannot hold that scope | Request `authz:read` at sign-in and call `list()` with the user's token |
 

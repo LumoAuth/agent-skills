@@ -76,7 +76,7 @@ lumo init --framework express --dir ./my-app
 cd ./my-app && npm install && npm start
 ```
 
-The command writes `README.md`, `.env`, `.gitignore`, `package.json` and `server.js` (JavaScript, ES modules). Existing files are skipped unless `--force` is passed. `--org` overrides the slug, and `--client-id` pre-fills the client ID. Without `--client-id`, set `LUMO_CLIENT_ID` in `.env` before the first sign-in. Set `LUMO_CLIENT_SECRET` too when the client is confidential. The result is the same code as Option B.
+The command writes `README.md`, `.env`, `.gitignore`, `package.json` and `server.js` (JavaScript, ES modules). Existing files are skipped unless `--force` is passed. `--org` overrides the slug, and `--client-id` pre-fills the client ID. Without `--client-id`, set `LUMOAUTH_CLIENT_ID` in `.env` before the first sign-in. Set `LUMOAUTH_CLIENT_SECRET` too when the client is confidential. The result is the same code as Option B.
 
 ### Option B: add to an existing app
 
@@ -90,10 +90,10 @@ The command writes `README.md`, `.env`, `.gitignore`, `package.json` and `server
 2. Add the configuration to `.env`. Keep `.env` out of version control. The middleware reads no environment variables itself; these names match the `lumo init` starter and the portal's Quickstarts page.
 
    ```bash
-   LUMO_BASE_URL=https://app.lumoauth.dev
-   LUMO_ORG_ID=acme-corp
-   LUMO_CLIENT_ID=
-   LUMO_CLIENT_SECRET=
+   LUMOAUTH_URL=https://app.lumoauth.dev
+   LUMOAUTH_ORG_ID=acme-corp
+   LUMOAUTH_CLIENT_ID=
+   LUMOAUTH_CLIENT_SECRET=
    SESSION_SECRET=
    PORT=3000
    ```
@@ -127,11 +127,11 @@ The command writes `README.md`, `.env`, `.gitignore`, `package.json` and `server
    //    and sets req.user on every other request that has a signed-in session.
    app.use(
      lumoAuthMiddleware({
-       baseUrl: process.env.LUMO_BASE_URL!,
-       organization: process.env.LUMO_ORG_ID!,
-       clientId: process.env.LUMO_CLIENT_ID!,
+       baseUrl: process.env.LUMOAUTH_URL!,
+       organization: process.env.LUMOAUTH_ORG_ID!,
+       clientId: process.env.LUMOAUTH_CLIENT_ID!,
        // Leave the variable empty for a public PKCE client such as the Starter App.
-       clientSecret: process.env.LUMO_CLIENT_SECRET || undefined,
+       clientSecret: process.env.LUMOAUTH_CLIENT_SECRET || undefined,
      }),
    );
 
@@ -183,8 +183,8 @@ The command writes `README.md`, `.env`, `.gitignore`, `package.json` and `server
    import { LumoAuthBackend, requireAuth } from '@lumoauth/express';
 
    const lumo = new LumoAuthBackend({
-     baseUrl: process.env.LUMO_BASE_URL!,
-     orgId: process.env.LUMO_ORG_ID!,
+     baseUrl: process.env.LUMOAUTH_URL!,
+     orgId: process.env.LUMOAUTH_ORG_ID!,
      secretKey: process.env.LUMOAUTH_API_KEY!,
    });
 
@@ -230,7 +230,7 @@ Security rules for this integration:
 | Every request answers `500` `session_middleware_missing` | `express-session` is mounted after `lumoAuthMiddleware`, or not at all | Mount `session(...)` first |
 | LumoAuth shows a redirect URI error | The callback URL that the middleware built is not registered. It is `{protocol}://{Host header}{prefix}/callback` | Register that exact URL. Behind a proxy see [references/production.md](references/production.md) |
 | `/auth/callback` answers `400` `invalid_state` or `No login in progress` | The session cookie did not come back, or the session was lost: memory store after a restart, several instances without a shared store, `sameSite: 'strict'`, or `secure: true` over plain HTTP | Use a shared store, `sameSite: 'lax'`, and `secure` only on HTTPS |
-| `/auth/callback` answers `token_exchange_failed` (with the status that LumoAuth returned, or `502`) | LumoAuth refused the code exchange. The usual cause is a wrong or missing client secret for a confidential client | Set `LUMO_CLIENT_SECRET` to the secret of the **Web application**. Read `error_description` in the response |
+| `/auth/callback` answers `token_exchange_failed` (with the status that LumoAuth returned, or `502`) | LumoAuth refused the code exchange. The usual cause is a wrong or missing client secret for a confidential client | Set `LUMOAUTH_CLIENT_SECRET` to the secret of the **Web application**. Read `error_description` in the response |
 | `requireAuth({ scopes })` answers `403` `insufficient_scope` | The token was not granted the scope | Add the scope to the `scope` option, allow it on the application, sign in again |
 | A permission check answers for the wrong user | No subject was passed | Pass `{ userId: req.user.sub }` |
 | A check with `userId` throws a `403` error | The API key lacks the `authz:check` scope | Create a key with that scope |

@@ -135,7 +135,7 @@ lumo api POST /webhooks/42/disable -o json
 lumo api POST /webhooks/42/enable -o json
 lumo webhooks update 42 --events user.created,user.deleted -o json   # replaces the event list
 lumo webhooks update 42 --url https://app.example.com/webhooks/lumoauth-v2 -o json
-lumo webhooks delete 42 -o json
+lumo webhooks delete 42 --yes -o json
 ```
 
 A disabled webhook receives nothing, and events that occur while it is disabled are not

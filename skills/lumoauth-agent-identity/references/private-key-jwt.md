@@ -5,8 +5,9 @@ client assertion, RFC 7523) with its private key. LumoAuth stores only the publi
 type when the platform issues no workload token but the agent can keep a private key: a VM, an
 on-premises host, AWS Lambda or EC2.
 
-The JS, Python and Go SDKs sign the assertion for you. The .NET, Java and PHP SDKs do not: use the
-raw HTTP form at the end of this file there.
+Every SDK agent class signs the assertion for you. Section 3 shows Python, TypeScript and Go.
+The .NET, Java and PHP agent classes read the same three environment variables. For a language
+without an SDK, use the raw HTTP form at the end of this file.
 
 ## 1. Create a key pair
 
@@ -78,14 +79,14 @@ In the portal: **AI Agents → Agents → Register agent**, step 2, **Private ke
 
 ## 3. Authenticate with the SDK
 
-Environment: `AGENT_CLIENT_ID` (the agent ID), `AGENT_PRIVATE_KEY` (the PEM key), `AGENT_KEY_ID`
+Environment: `LUMOAUTH_AGENT_CLIENT_ID` (the agent ID), `LUMOAUTH_AGENT_PRIVATE_KEY` (the PEM key), `LUMOAUTH_AGENT_KEY_ID`
 (the `kid`), `LUMOAUTH_ORG_ID`, and `LUMOAUTH_URL` when not the US region. Do not set
-`AGENT_CLIENT_SECRET`: passing both a secret and a key is an error.
+`LUMOAUTH_AGENT_CLIENT_SECRET`: passing both a secret and a key is an error.
 
 ```python
 from lumoauth import LumoAuthAgent
 
-agent = LumoAuthAgent()   # finds AGENT_PRIVATE_KEY and signs an assertion for each token request
+agent = LumoAuthAgent()   # finds LUMOAUTH_AGENT_PRIVATE_KEY and signs an assertion for each token request
 if not agent.authenticate():
     raise SystemExit("Agent authentication failed")
 print(agent.ask("invoices:read")["allowed"])
@@ -94,7 +95,7 @@ print(agent.ask("invoices:read")["allowed"])
 ```ts
 import { LumoAgent } from '@lumoauth/agent';
 
-const agent = new LumoAgent();   // finds AGENT_PRIVATE_KEY and signs an assertion for each token request
+const agent = new LumoAgent();   // finds LUMOAUTH_AGENT_PRIVATE_KEY and signs an assertion for each token request
 await agent.authenticate();
 console.log(await agent.isAllowed('invoices:read'));
 ```
@@ -107,12 +108,12 @@ import (
 	"fmt"
 	"log"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {
 	ctx := context.Background()
-	// Reads AGENT_CLIENT_ID, AGENT_PRIVATE_KEY and AGENT_KEY_ID.
+	// Reads LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_PRIVATE_KEY and LUMOAUTH_AGENT_KEY_ID.
 	agent, err := lumoauth.NewAgent(lumoauth.AgentConfig{})
 	if err != nil {
 		log.Fatal(err)

@@ -13,7 +13,7 @@ import {
 
 WebBrowser.maybeCompleteAuthSession();
 
-const DOMAIN = process.env.EXPO_PUBLIC_LUMOAUTH_DOMAIN!.replace(/\/+$/, '');
+const DOMAIN = process.env.EXPO_PUBLIC_LUMOAUTH_URL!.replace(/\/+$/, '');
 const ORG_ID = process.env.EXPO_PUBLIC_LUMOAUTH_ORG_ID!;
 const CLIENT_ID = process.env.EXPO_PUBLIC_LUMOAUTH_CLIENT_ID!;
 

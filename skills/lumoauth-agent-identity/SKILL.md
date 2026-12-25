@@ -8,9 +8,9 @@ description: >-
   credentials grant, capabilities and capability checks, budgets and usage reports, the Ask API
   preflight check ("may I do X") and agent self-inspection (`/agents/me`). Shows the SDK agent
   classes: `LumoAgent` from `@lumoauth/agent`, `LumoAuthAgent` from the Python `lumoauth` package,
-  Go `Agent`, .NET `LumoAgent`, Java `LumoAgent` and the PHP `agents` namespace. Use when the user
+  Go `Agent`, .NET `LumoAgent`, Java `LumoAgent` and PHP `LumoAuthAgent`. Use when the user
   wants to register an AI agent, authenticate an agent as itself, replace a shared API key with an
-  agent identity, set `AGENT_CLIENT_ID` / `AGENT_CLIENT_SECRET`, limit what an agent may do, or
+  agent identity, set `LUMOAUTH_AGENT_CLIENT_ID` / `LUMOAUTH_AGENT_CLIENT_SECRET`, limit what an agent may do, or
   check a permission before a tool call.
 license: MIT
 metadata:
@@ -58,14 +58,14 @@ The SDK agent classes read these environment variables:
 |---|---|---|
 | `LUMOAUTH_URL` | Base URL. Default `https://app.lumoauth.dev` | JS, Python, Go, .NET, Java, PHP |
 | `LUMOAUTH_ORG_ID` | Organization slug | JS, Python, Go, .NET, Java, PHP |
-| `AGENT_CLIENT_ID` | The agent ID (`agt_…`) | JS, Python, Go, .NET, Java |
-| `AGENT_CLIENT_SECRET` | The agent's client secret | JS, Python, Go, .NET, Java |
-| `AGENT_PRIVATE_KEY`, `AGENT_KEY_ID` | PEM private key and `kid` of a private key JWT agent | JS, Python, Go |
+| `LUMOAUTH_AGENT_CLIENT_ID` | The agent ID (`agt_…`) | JS, Python, Go, .NET, Java, PHP |
+| `LUMOAUTH_AGENT_CLIENT_SECRET` | The agent's client secret | JS, Python, Go, .NET, Java, PHP |
+| `LUMOAUTH_AGENT_PRIVATE_KEY`, `LUMOAUTH_AGENT_KEY_ID` | PEM private key and `kid` of a private key JWT agent | JS, Python, Go, .NET, Java, PHP |
 
 An agent credential is a secret. Keep it on the server, in a secrets manager or an environment
 variable. Never put it in browser code, mobile code, a prompt, a log line or a repository.
 
-Requirements from the package manifests: Node.js 18+ for `@lumoauth/agent`, Python 3.9+ for
+Requirements from the package manifests: Node.js 20+ for `@lumoauth/agent`, Python 3.9+ for
 `lumoauth`.
 
 ## Steps
@@ -101,9 +101,12 @@ lumo agents create \
   --capabilities document:read,web:search
 ```
 
-`--type` defaults to `api_key`, so always pass it. The response contains `agentId` and, once,
-`clientSecret`. Store the secret at once; it cannot be read again. An agent that must act for
-users also needs a switch that is set in the portal (see `lumoauth-agent-delegation`).
+Always pass `--type` in a script. Without `--type`, `lumo agents create` does the same as
+`lumo agents enroll`: on a terminal it creates a key pair on this machine and a person approves a
+code, so no secret is stored. Without a terminal it stops and prints the alternatives. With
+`--type client_secret` the response contains `agentId` and, once, `clientSecret`. Store the secret
+at once; it cannot be read again. An agent that must act for users also needs the switch
+**May act on behalf of users** (see `lumoauth-agent-delegation`).
 
 With the Admin API (an organization API key `lmk_…` with the scope `admin:agents:write`):
 
@@ -145,8 +148,8 @@ capability that the admin does not hold.
 ```bash
 export LUMOAUTH_URL="https://app.lumoauth.dev"
 export LUMOAUTH_ORG_ID="acme-corp"
-export AGENT_CLIENT_ID="agt_..."          # the agentId from step 2
-export AGENT_CLIENT_SECRET="..."          # the clientSecret from step 2
+export LUMOAUTH_AGENT_CLIENT_ID="agt_..."          # the agentId from step 2
+export LUMOAUTH_AGENT_CLIENT_SECRET="..."          # the clientSecret from step 2
 ```
 
 In production, load these from the platform's secrets manager.
@@ -160,7 +163,7 @@ pip install lumoauth
 ```python
 from lumoauth import LumoAuthAgent
 
-agent = LumoAuthAgent()  # reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET
+agent = LumoAuthAgent()  # reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET
 
 if not agent.authenticate():
     raise SystemExit("Agent authentication failed. Check the agent ID, the secret and the organization.")
@@ -193,7 +196,7 @@ npm install @lumoauth/agent
 ```ts
 import { LumoAgent } from '@lumoauth/agent';
 
-// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, AGENT_CLIENT_ID, AGENT_CLIENT_SECRET.
+// Reads LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_AGENT_CLIENT_ID, LUMOAUTH_AGENT_CLIENT_SECRET.
 const agent = new LumoAgent();
 
 await agent.authenticate(); // throws when the credential is refused
@@ -260,8 +263,8 @@ The token request is the OAuth 2.0 client credentials grant. `client_id` is the 
 ```bash
 curl -X POST "$LUMOAUTH_URL/orgs/$LUMOAUTH_ORG_ID/api/v1/oauth/token" \
   -d "grant_type=client_credentials" \
-  -d "client_id=$AGENT_CLIENT_ID" \
-  -d "client_secret=$AGENT_CLIENT_SECRET"
+  -d "client_id=$LUMOAUTH_AGENT_CLIENT_ID" \
+  -d "client_secret=$LUMOAUTH_AGENT_CLIENT_SECRET"
 ```
 
 ```bash
@@ -284,7 +287,7 @@ token's scope. `GET …/oauth/userinfo` returns `capabilities` and `budget_polic
 3. Ask for an action that is not in the list: `allowed` is `false`. The denial appears in the
    portal audit log as `agent.capability_check_denied` with the same `audit_id`.
 4. Check that the secret is not in the repository: search the working tree for the first
-   characters of the secret and for `AGENT_CLIENT_SECRET=`.
+   characters of the secret and for `LUMOAUTH_AGENT_CLIENT_SECRET=`.
 
 ## Common mistakes
 
@@ -292,8 +295,8 @@ token's scope. `GET …/oauth/userinfo` returns `capabilities` and `budget_polic
 |---|---|---|
 | `invalid_client` (401) on the token request | Wrong secret, wrong organization slug, the agent is not `active`, or `client_id` is not the `agt_…` ID | Check the four values. Rotate the secret with `lumo agents rotate-credentials <agent-id>` if it is lost |
 | The agent created by `lumo agents create` has an `apiKey`, no `clientSecret` | `--type` was left out, so the agent is an `api_key` agent | Register a new agent with `--type client_secret`. The type cannot be changed |
-| `LumoAuthConfigError`: agent credentials required | `AGENT_CLIENT_ID` or `AGENT_CLIENT_SECRET` is not set in the process | Export them, or pass `client_id` / `client_secret` (Python) or `clientId` / `clientSecret` (JS) |
-| "Pass clientSecret or privateKey, not both" | Both a secret and `AGENT_PRIVATE_KEY` reach the constructor | An agent uses one method. Remove one |
+| `LumoAuthConfigError`: agent credentials required | `LUMOAUTH_AGENT_CLIENT_ID` or `LUMOAUTH_AGENT_CLIENT_SECRET` is not set in the process | Export them, or pass `client_id` / `client_secret` (Python) or `clientId` / `clientSecret` (JS) |
+| "Pass clientSecret or privateKey, not both" | Both a secret and `LUMOAUTH_AGENT_PRIVATE_KEY` reach the constructor | An agent uses one method. Remove one |
 | `ask` says `allowed: false` for `document:read` although the agent has it | The token was requested with a narrower `scope` | Request the token without `scope`, or include the action in it |
 | `400` "Not a valid capability: … the dot form (invoices.read) is not accepted", `invalid_scope` on the token request, or `invalid_action` from `ask` | A capability, a `scope` value or an action is written with a `.` | Write it as `<resource>:<action>`, such as `invoices:read` |
 | HTTP `429` on `ask` or on the token request | The budget is spent, or a rate limit was hit | Read `budget_policy.exhausted` from UserInfo. Wait for the window or ask an admin to raise the limit |

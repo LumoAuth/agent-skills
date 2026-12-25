@@ -101,6 +101,6 @@ An organization admin can also read the audit log in the portal (**Audit logs**)
 
 - **Claude Code** with a pre-registered application: pass `--client-id` and `--callback-port` to `claude mcp add`, register `http://localhost:<port>/callback` on the application, and run `claude mcp login <name>`.
 - **The FastMCP client**: `OAuth(client_id=…, callback_port=…)` from `fastmcp.client.auth`.
-- **Clients that send no DPoP proofs** cannot reach a server that requires DPoP. The package READMEs name Claude Code and the FastMCP client, and the documentation names ChatGPT connectors.
+- **Clients that send no DPoP proofs** cannot reach a server that requires DPoP. Claude Code (tested with version 2.1.358) and the FastMCP client send none. https://docs.lumoauth.dev/cli/mcp-client-compatibility lists what is known about other clients.
 - **ChatGPT connectors** use dynamic client registration, according to the documentation. The organization's admin must switch it on (`client-registration.md`).
 - The server's page in the portal (**Discovery and client setup**) has snippets with the organization's real URLs for Claude, ChatGPT, a generic `mcp.json` client and `curl`.

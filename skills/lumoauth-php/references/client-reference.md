@@ -72,7 +72,7 @@ key or the provider's token.
 | Permission checks, Zanzibar `check`, `agents->ask()`, `agents->me()`, `auth->userinfo()` | none beyond `openid` |
 
 A check about another user or agent (`userId:`, `agentId:`, or a Zanzibar subject that is not
-the caller) needs the `authz:check` scope or the `authz.check` permission. An organization API
+the caller) needs the `authz:check` scope. An organization API
 key can hold `authz:check`. It cannot hold `authz:read`.
 
 ## Namespaces
@@ -131,7 +131,7 @@ Objects and subjects are `namespace:id` strings. A subject may also be `namespac
 | `check(string $object, string $relation, string $subject)` | `bool` |
 | `checkDetailed(string $object, string $relation, string $subject)` | `array` |
 | `isViewer`, `isEditor`, `isOwner`, `isMember`, `isAdmin` `(string $object, string $subject)` | `bool`; `check()` with that relation |
-| `expand(string $object, string $relation)` | `array`, the root node of the subject tree. Needs `authz:check` or `authz.check`. |
+| `expand(string $object, string $relation)` | `array`, the root node of the subject tree. Needs `authz:check`. |
 
 ```php
 $canView = $lumo->zanzibar->check('document:readme', 'viewer', 'user:' . $sub);

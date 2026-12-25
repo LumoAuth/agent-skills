@@ -75,7 +75,7 @@ Ask the user for any value that you cannot find. Never guess one.
 | Base URL | `https://app.lumoauth.dev` (US) or `https://eu.app.lumoauth.dev` (EU). SDKs read `LUMOAUTH_URL` |
 | Organization slug | The `{orgId}` in the portal URL. SDKs read `LUMOAUTH_ORG_ID` |
 | Agent identifier | A URL that you choose, for example `https://my-agent.example.com`. It must be exactly the value registered in the portal |
-| Agent private key | You generate it (step 1). Pass it to the SDK from your own variable, such as `AGENT_PRIVATE_KEY` |
+| Agent private key | You generate it (step 1). Pass it to the SDK from your own variable, such as `LUMOAUTH_AGENT_PRIVATE_KEY` |
 | Key ID (`kid`) | `key-1` unless you choose another. It must match the registered JWKS entry |
 | Resource identifier | The URL of the API, for example `https://api.example.com`. Registered in the portal |
 | Redirect URI | Only for user consent, for example `https://my-agent.example.com/oauth/callback` |
@@ -131,7 +131,7 @@ header names the agent and the key.
 import { AAuthClient, signRequest } from '@lumoauth/agent';
 
 const agentIdentifier = 'https://my-agent.example.com';
-const privateKeyPem = process.env.AGENT_PRIVATE_KEY!;
+const privateKeyPem = process.env.LUMOAUTH_AGENT_PRIVATE_KEY!;
 const kid = 'key-1';
 
 export const aauth = new AAuthClient({ agentIdentifier, privateKeyPem, kid }); // reads LUMOAUTH_URL, LUMOAUTH_ORG_ID

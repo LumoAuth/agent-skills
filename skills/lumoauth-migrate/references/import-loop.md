@@ -111,7 +111,7 @@ same input: finished users are skipped.
 ## How to run it
 
 1. Check the target: `lumo whoami -o json` must name the right organization. For a
-   rehearsal, point `LUMO_ORG` or `--profile` at the test organization.
+   rehearsal, point `LUMOAUTH_ORG_ID` or `--profile` at the test organization.
 2. Show the user the command, the target organization and the number of users
    (`wc -l < lumo-users.ndjson`), and wait for approval.
 3. Run a sample, check the result in the portal or with `lumo users get <email> -o json`,

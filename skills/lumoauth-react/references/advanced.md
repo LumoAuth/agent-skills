@@ -40,7 +40,7 @@ const storage = localStorageAdapter();
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <LumoAuthProvider
-      domain={import.meta.env.VITE_LUMOAUTH_DOMAIN}
+      domain={import.meta.env.VITE_LUMOAUTH_URL}
       orgId={import.meta.env.VITE_LUMOAUTH_ORG_ID}
       clientId={import.meta.env.VITE_LUMOAUTH_CLIENT_ID}
       storage={storage}
@@ -131,7 +131,7 @@ export function DocumentActions() {
 | `lumo.abac.check({ resourceType, action, resourceId?, context? })` | `Promise<{ allowed, reason, matchedPolicies, ... }>`; needs `abac:read` |
 | `lumo.clearCache()` | Clears cached permission results |
 
-The client caches `permissions.check` results in memory for 5 minutes. Call `lumo.clearCache()` after the user's roles or groups change.
+The client keeps no `permissions.check` result by default. With the `cache` option (at most 60 seconds), call `lumo.clearCache()` after the user's roles or groups change.
 
 Errors: `LumoAuthAuthenticationError` (401), `LumoAuthPermissionDeniedError` (403), `LumoAuthRateLimitError`, `LumoAuthNetworkError`, `LumoAuthValidationError`. All extend `LumoAuthError` and are exported by `@lumoauth/client`.
 

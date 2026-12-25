@@ -86,7 +86,7 @@ When an OAuth client is created or its secret is rotated, the portal shows the c
 | **GitHub Actions** | Repository or environment secrets | Fine-grained personal access token with **Secrets: write**, owner, repository, optional environment |
 | **Doppler** | Secrets in one project and config | Service token, project, config |
 
-- The variable names are `LUMO_CLIENT_ID` and `LUMO_CLIENT_SECRET`.
+- A target that was never synced gets `LUMOAUTH_CLIENT_ID` and `LUMOAUTH_CLIENT_SECRET`. A target that was synced before keeps the names that it has, for example `LUMO_CLIENT_ID`. The sync form shows the names of each target.
 - Each target has a **Test connection** action that checks the token and scope without writing.
 - Values for GitHub Actions are sealed with the repository's public key before they are sent.
 
@@ -94,15 +94,15 @@ In the app, read the synced variables on the server only:
 
 ```ts
 // config.ts — server only
-const clientId = process.env.LUMO_CLIENT_ID;
-const clientSecret = process.env.LUMO_CLIENT_SECRET;
+const clientId = process.env.LUMOAUTH_CLIENT_ID;
+const clientSecret = process.env.LUMOAUTH_CLIENT_SECRET;
 if (!clientId || !clientSecret) {
-  throw new Error("LUMO_CLIENT_ID and LUMO_CLIENT_SECRET must be set");
+  throw new Error("LUMOAUTH_CLIENT_ID and LUMOAUTH_CLIENT_SECRET must be set");
 }
 export const lumoClient = { clientId, clientSecret };
 ```
 
-If the SDK in use reads other variable names, map them in the app's configuration. Never expose `LUMO_CLIENT_SECRET` to browser code (for example through a `NEXT_PUBLIC_` or `VITE_` prefix).
+If the SDK in use reads other variable names, map them in the app's configuration. Never expose `LUMOAUTH_CLIENT_SECRET` to browser code (for example through a `NEXT_PUBLIC_` or `VITE_` prefix).
 
 ## Troubleshooting
 

@@ -95,7 +95,7 @@ Keys of the `outbound` object that can be written:
 Example: turn group pushes and a daily batch sync on for a target that is already configured.
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 lumo settings update scim \
   --set outbound.push_group_changes=true \
   --set outbound.batch_sync_enabled=true \

@@ -22,17 +22,18 @@ Base URL: `https://app.lumoauth.dev` (US) or `https://eu.app.lumoauth.dev` (EU).
 | Question | Requirement |
 |---|---|
 | About the caller itself | Any authenticated user or agent |
-| About another user, an agent or a userset, and every `expand` | One of: (a) an API key with scope `authz:check` whose creator holds `policies.view`; (b) a user access token with scope `authz:check` whose user holds `policies.view`; (c) a user who holds the `authz.check` permission through a role, a group or a direct grant |
+| About another user, an agent or a userset, and every `expand` | Either (a) an API key with scope `authz:check` whose creator holds `policies.view`, or (b) a user access token with scope `authz:check` whose user holds `policies.view` |
 
-The `authz.check` permission counts only from roles, groups and direct grants. An attribute policy cannot give it. The built-in Tenant Admin role has it.
+The permissions of the user never replace the scope. An administrator's token without `authz:check` gets `403`.
 
 A refused question gets:
 
 ```json
 {
   "error": "insufficient_permissions",
-  "error_description": "Checking authorization for a subject other than yourself requires the \"authz.check\" permission or the \"authz:check\" scope",
-  "code": "INSUFFICIENT_PERMISSIONS"
+  "error_description": "This access token cannot ask about a subject other than its own user. Allow the \"authz:check\" scope on the application and request it at sign-in. The scope works while the user holds the \"policies.view\" permission.",
+  "code": "INSUFFICIENT_PERMISSIONS",
+  "required_scopes": ["authz:check"]
 }
 ```
 

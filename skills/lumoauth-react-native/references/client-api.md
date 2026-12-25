@@ -45,7 +45,7 @@ const lumo = new LumoAuth({
 | `timeout` | `number` | `30000` | Request timeout in milliseconds |
 | `fetch` | `typeof fetch` | global `fetch` | Custom implementation, for tests |
 | `headers` | `Record<string, string>` | none | Extra headers on every request |
-| `cache` | `boolean \| { ttl?: number; maxSize?: number }` | on, 5 minutes, 1000 entries | Cache for `permissions.check` results |
+| `cache` | `false \| { ttl: number; maxSize?: number }` | off | Keeps `permissions.check` results for `ttl` milliseconds, at most 60000. `cache: true` throws |
 
 An organization API key (`lmk_...`) must never be in a mobile app. Pass only the user's access token.
 

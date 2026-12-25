@@ -13,7 +13,7 @@ lumo api GET /webhooks/events -o json
 
 ```bash
 curl -sS "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/webhooks/events" \
-  -H "Authorization: ApiKey $LUMO_API_KEY"
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY"
 ```
 
 Both need the scope `admin:webhooks:read`. In the portal, the **Events** section of the

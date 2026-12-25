@@ -42,7 +42,7 @@ lumo migrate auth0 --file users.json -o json
 | `--send-reset` | off | Defined, but the current CLI does not act on it. See step 4 |
 
 `migrate` has no organization flag of its own. The target is the global `--org`, the
-`LUMO_ORG` variable or the active profile. Check it with `lumo whoami -o json` and show
+`LUMOAUTH_ORG_ID` variable or the active profile. Check it with `lumo whoami -o json` and show
 the user the command and the target before the real run.
 
 Output:

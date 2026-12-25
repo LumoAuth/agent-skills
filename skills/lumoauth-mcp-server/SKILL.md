@@ -68,7 +68,7 @@ Rules that hold on every path:
 Registration creates the record that binds tokens to this server. In the portal, open `{base}/orgs/acme-corp/portal/mcp-servers` (**AI Agents → MCP servers**) and click **Register MCP server**. The wizard has three steps.
 
 1. **Describe the server.** Set **Server name** and **Resource URI**. The Resource URI must be `https://`. Plain `http://` is accepted only for `localhost`, `127.0.0.1` and `[::1]`. It cannot be changed after registration, so register one server for local development (`http://localhost:8000/mcp`) and another for production. With `npx lumoauth secure`, the Resource URI is the address of the proxy, not of the upstream server.
-2. **Who may connect and how.** Keep **OAuth 2.1 protected** and the **Streamable HTTP** transport. Under **Scopes**, click **Use defaults**: this sets `mcp:read` and `mcp:write`, with `mcp:read` as the basic scope that the `401` challenge names. Decide on **Require DPoP sender-constrained tokens**: the portal switches it on for new servers, and a client that sends no DPoP proof cannot connect while it is on. The package READMEs state that Claude Code and the FastMCP client send no proofs, and the documentation states the same for ChatGPT connectors. Agents built on the LumoAuth JavaScript, Python and Go SDKs can send proofs.
+2. **Who may connect and how.** Keep **OAuth 2.1 protected** and the **Streamable HTTP** transport. Under **Scopes**, click **Use defaults**: this sets `mcp:read` and `mcp:write`, with `mcp:read` as the basic scope that the `401` challenge names. Decide on **Require DPoP sender-constrained tokens**: it is off for a new server on every path, and a client that sends no DPoP proof cannot connect while it is on. Claude Code (tested with version 2.1.358) and the FastMCP client send no proofs. https://docs.lumoauth.dev/cli/mcp-client-compatibility lists what is known about other clients. Agents built on the LumoAuth JavaScript, Python and Go SDKs can send proofs.
 3. **Review & connect.** Click **Register MCP server**, then copy the **Server id** (`mcp_…`) from the server's page.
 
 If step 2 of the wizard does not take a change during registration, finish the registration, open the server's page, click **Edit** and make the change there. The package READMEs use this order.
@@ -255,9 +255,9 @@ Read [references/per-tool-authorization.md](references/per-tool-authorization.md
 
 2. Fetch the URL in `resource_metadata`. `resource` must equal the Resource URI and `authorization_servers` must hold `https://app.lumoauth.dev/orgs/acme-corp/api/v1`.
 3. Print what LumoAuth holds for the server: `lumo mcp discovery mcp_0123456789abcdef01234567`, or `npx lumoauth check` (registration, discovery document, challenge, and what the authorization server advertises).
-4. Send a real token. `lumo mcp test mcp_0123456789abcdef01234567 agt_0123456789abcdef --method tools/list` mints a short-lived token for a registered agent and calls the server's **MCP endpoint URL**. It creates a token, so show the command first. It cannot test a server that requires DPoP.
+4. Send a real token. `lumo mcp test mcp_0123456789abcdef01234567 agt_0123456789abcdef --method tools/list` mints a short-lived token for a registered agent and calls the server's **MCP endpoint URL**. It creates a token, so show the command first. With a server that requires DPoP, the command binds the token to a key of the run and sends proofs. `lumo mcp doctor <resource-url>` checks every step from the outside.
 5. Connect a real MCP client, for example Claude Code. `lumoauth-mcp-client` has the steps.
-6. With the per-tool policy on: `lumo mcp check-tool mcp_0123456789abcdef01234567 refund --subject agent:agt_0123456789abcdef --client-id "$LUMOAUTH_MCP_CLIENT_ID"` with the secret in `LUMO_MCP_CLIENT_SECRET`. Exit status 0 means allowed, 1 means denied.
+6. With the per-tool policy on: `lumo mcp check-tool mcp_0123456789abcdef01234567 refund --subject agent:agt_0123456789abcdef --no-count` with the server key in `LUMOAUTH_MCP_SERVER_KEY`. Exit status 0 means allowed, 1 means denied.
 
 ## Common mistakes
 

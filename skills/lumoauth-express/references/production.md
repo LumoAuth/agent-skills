@@ -77,10 +77,10 @@ From the CLI, `lumo apps update <client-id> --redirect-uris <uri>,<uri>` replace
 import { lumoAuthMiddleware } from '@lumoauth/express';
 
 export const lumoAuth = lumoAuthMiddleware({
-  baseUrl: process.env.LUMO_BASE_URL!,
-  organization: process.env.LUMO_ORG_ID!,
-  clientId: process.env.LUMO_CLIENT_ID!,
-  clientSecret: process.env.LUMO_CLIENT_SECRET || undefined,
+  baseUrl: process.env.LUMOAUTH_URL!,
+  organization: process.env.LUMOAUTH_ORG_ID!,
+  clientId: process.env.LUMOAUTH_CLIENT_ID!,
+  clientSecret: process.env.LUMOAUTH_CLIENT_SECRET || undefined,
   postLogoutRedirect: 'https://app.example.com/',
 });
 ```
@@ -93,7 +93,7 @@ The route accepts `GET` and `POST`. Prefer a `POST` form for the sign-out button
 
 | Secret | Where it may be |
 |---|---|
-| `LUMO_CLIENT_SECRET` | Server environment or secrets manager only |
+| `LUMOAUTH_CLIENT_SECRET` | Server environment or secrets manager only |
 | `LUMOAUTH_API_KEY` (`lmk_...`) | Server environment or secrets manager only. Give it only the scopes that the app uses, for example `authz:check` |
 | `SESSION_SECRET` | Server environment or secrets manager only |
 | Access, refresh and ID tokens | The session store only |

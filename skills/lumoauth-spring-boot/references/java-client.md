@@ -58,7 +58,7 @@ LumoAuth asUser = LumoAuth.builder()
 | Agent credential | Agent, approval and JIT routes and the checks. See `lumoauth-agent-identity`. |
 
 An API key acts for the organization member who created it. A check about another subject needs
-the `authz:check` scope on the key or token, or the `authz.check` permission.
+the `authz:check` scope on the key or token.
 
 ## Permissions (RBAC)
 

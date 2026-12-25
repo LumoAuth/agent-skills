@@ -189,7 +189,7 @@ Temporary access code body:
 
 ```bash
 curl -sS -X POST "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/users/$USER_ID/temporary-access-code" \
-  -H "X-API-Key: $LUMO_API_KEY" -H "Content-Type: application/json" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" -H "Content-Type: application/json" \
   -d '{"reason": "Lost phone; identity verified by video call", "ttl_minutes": 60}'
 ```
 

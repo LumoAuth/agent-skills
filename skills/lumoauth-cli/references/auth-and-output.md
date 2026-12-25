@@ -9,10 +9,10 @@ These flags work on every command.
 
 | Flag | Purpose |
 |---|---|
-| `--org <slug>` | Organization slug. Overrides `LUMO_ORG` and the active profile |
-| `--base-url <url>` | `https://app.lumoauth.dev` (US) or `https://eu.app.lumoauth.dev` (EU). Overrides `LUMO_BASE_URL` |
-| `--api-key <key>` | Organization API key (`lmk_...`). Overrides `LUMO_API_KEY`. Prefer the environment variable: a flag value is visible in the process list and the shell history |
-| `--profile <name>` | Named credentials profile. Overrides `LUMO_PROFILE` and the current profile |
+| `--org <slug>` | Organization slug. Overrides `LUMOAUTH_ORG_ID` and the active profile |
+| `--base-url <url>` | `https://app.lumoauth.dev` (US) or `https://eu.app.lumoauth.dev` (EU). Overrides `LUMOAUTH_URL` |
+| `--api-key <key>` | Organization API key (`lmk_...`). Overrides `LUMOAUTH_API_KEY`. Prefer the environment variable: a flag value is visible in the process list and the shell history |
+| `--profile <name>` | Named credentials profile. Overrides `LUMOAUTH_PROFILE` and the current profile |
 | `-o, --output <format>` | `table`, `json` or `yaml` |
 | `-q, --quiet` | Suppresses success messages and notes |
 | `-v, --verbose` | Verbose output |
@@ -21,16 +21,21 @@ These flags work on every command.
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `LUMO_API_KEY` | Organization API key (`lmk_...`) | none |
-| `LUMO_ORG` | Organization slug (`LUMO_ORG_ID` is still read) | the active profile's organization |
-| `LUMO_BASE_URL` | Region base URL | `https://app.lumoauth.dev` |
-| `LUMO_PROFILE` | Named credentials profile | `current_profile` in `credentials.yaml` |
-| `LUMO_OUTPUT_FORMAT` | Output format when `-o` is absent | table |
-| `LUMO_CONFIG_DIR` | Directory of the config and credentials files | `~/.lumoauth` |
-| `LUMO_MCP_CLIENT_SECRET` | Client secret for `lumo mcp check-tool` | none |
+| `LUMOAUTH_API_KEY` | Organization API key (`lmk_...`) | none |
+| `LUMOAUTH_ORG_ID` | Organization slug | the active profile's organization |
+| `LUMOAUTH_URL` | Region base URL | `https://app.lumoauth.dev` |
+| `LUMOAUTH_PROFILE` | Named credentials profile | `current_profile` in `credentials.yaml` |
+| `LUMOAUTH_OUTPUT_FORMAT` | Output format when `-o` is absent | table |
+| `LUMOAUTH_HOME` | Directory of the config and credentials files | `~/.lumoauth` |
+| `LUMOAUTH_MCP_SERVER_KEY` | Server key (`lmsk_...`) with which `lumo mcp check-tool` asks as the MCP server | none |
+| `LUMOAUTH_MCP_CLIENT_SECRET` | Client secret for `lumo mcp check-tool --client-id` | none |
+| `LUMOAUTH_AGENT_CLIENT_SECRET` | Client secret of an agent, for `lumo mcp test` and `lumo mcp doctor --agent` | none |
 
-These names belong to the CLI. The SDKs read other names (`LUMOAUTH_URL`,
-`LUMOAUTH_ORG_ID`, `LUMOAUTH_API_KEY`).
+The SDKs read `LUMOAUTH_URL`, `LUMOAUTH_ORG_ID` and `LUMOAUTH_API_KEY` under the same names.
+
+Release 2.0.0 of the CLI and earlier read only the names `LUMO_API_KEY`, `LUMO_ORG`,
+`LUMO_BASE_URL`, `LUMO_PROFILE`, `LUMO_OUTPUT_FORMAT` and `LUMO_CONFIG_DIR`. Later releases
+still read them when the `LUMOAUTH_` name is not set.
 
 ## Two credentials
 
@@ -49,7 +54,7 @@ Both are sent on every request. The server sets no session cookie.
 | Flag | Purpose |
 |---|---|
 | `--org <slug>` | Organization slug. Prompted when absent |
-| `--base-url <url>` | Region base URL. When the flag, `LUMO_BASE_URL` and `base_url` in the config file are all absent, the command prompts for a region |
+| `--base-url <url>` | Region base URL. When the flag, `LUMOAUTH_URL` and `base_url` in the config file are all absent, the command prompts for a region |
 | `--scope <list>` | Scopes to request, comma-separated or repeated. Default `openid,profile,email,admin` |
 | `--no-browser` | Does not open the verification URL; prints it for a person to open |
 | `--profile <name>` | (global flag) Stores the session under this profile and makes it the current profile |
@@ -113,13 +118,13 @@ Organization, base URL and output format:
 3. `~/.lumoauth/config.yaml`
 4. The active profile in `~/.lumoauth/credentials.yaml`
 
-Profile: `--profile`, then `LUMO_PROFILE`, then `current_profile`.
+Profile: `--profile`, then `LUMOAUTH_PROFILE`, then `current_profile`.
 
 Credential, chosen separately:
 
 1. The active profile's login token, when it is valid and belongs to the organization that
    the command addresses.
-2. Otherwise the API key (`--api-key`, `LUMO_API_KEY`, or `api_key` in the config file).
+2. Otherwise the API key (`--api-key`, `LUMOAUTH_API_KEY`, or `api_key` in the config file).
 3. Otherwise the command exits with status 2.
 
 Consequence: `lumo --org other-org users list` with a token for `acme-corp` falls back to
@@ -149,7 +154,7 @@ Use profiles when the user works with more than one organization or region.
 | `lumo config set <key> <value>` | Keys: `org_id`, `api_key`, `base_url`, `format`, `insecure` |
 | `lumo config init` | Interactive wizard. Do not run it from an agent; use `config set` |
 
-For output, pass `-o json` or set `LUMO_OUTPUT_FORMAT`. Do not depend on the `format` key
+For output, pass `-o json` or set `LUMOAUTH_OUTPUT_FORMAT`. Do not depend on the `format` key
 of the config file for parsing.
 
 ## Scope that each command needs
@@ -169,13 +174,14 @@ names it in `details.required_permissions`.
 | `permissions list`, `permissions get` | `admin:permissions:read` |
 | `permissions create`, `update`, `delete` | `admin:permissions:write` |
 | `groups list`, `get`, `members list` | `admin:groups:read` |
-| `groups create`, `update`, `delete`, `members add` | `admin:groups:write` |
+| `groups create`, `update`, `delete`, `members add`, `members remove` | `admin:groups:write` |
 | `apps list`, `apps get` | `admin:clients:read` |
 | `apps create`, `update`, `delete`, `rotate-secret` | `admin:clients:write` |
-| `agents list`, `agents get`, `mcp servers` | `admin:agents:read` |
-| `agents create`, `update`, `delete`, `enable`, `disable`, `rotate-credentials`, `token`; `mcp test` (it mints a token) | `admin:agents:write` (plus `admin:agents:read` for `mcp test`) |
-| `mcp discovery` | none; the document is public |
-| `mcp check-tool` | none from the CLI credential; it uses the MCP server's own client credentials |
+| `agents list`, `agents get`, `mcp servers list`, `mcp servers get` | `admin:agents:read` |
+| `agents create`, `update`, `delete`, `enable`, `suspend`, `deactivate`, `rotate-credentials`, `token`; `mcp servers create`, `update`, `delete`; `mcp test` (it mints a token) | `admin:agents:write` (plus `admin:agents:read` for `mcp test`) |
+| `agents enroll`, `mcp discovery` | none from the CLI credential |
+| `approvals`, `limits`, `records`, `tether`, `agents budget`, `agents stops`, `mcp tools`, `mcp grants` | see `agent-security-commands.md` in this folder |
+| `mcp check-tool` | none from the CLI credential; it uses the server key or the MCP server's own client credentials |
 | `webhooks list`, `get`, `deliveries list`, `deliveries get` | `admin:webhooks:read` |
 | `webhooks create`, `update`, `delete`, `deliveries replay`; `tunnel` | `admin:webhooks:write` (`tunnel` also reads the stream: `admin:webhooks:read`) |
 | `sessions list`, `tokens list` | `admin:sessions:read` |
@@ -194,7 +200,7 @@ Create one key per job, with only the scopes of the commands that the job runs.
 
 | Format | How to select | Content |
 |---|---|---|
-| JSON | `-o json` or `LUMO_OUTPUT_FORMAT=json` | The API response body as returned, or a small status object |
+| JSON | `-o json` or `LUMOAUTH_OUTPUT_FORMAT=json` | The API response body as returned, or a small status object |
 | YAML | `-o yaml` | The same data as YAML |
 | Table | no `-o` | Text for people. Do not parse it |
 
@@ -220,6 +226,10 @@ Commands with their own exit rule:
 | `lumo doctor` | 1 when any check fails |
 | `lumo whoami` | 2 when the credential is expired or absent |
 | `lumo mcp check-tool` | 1 when the tool call is denied |
+| `lumo mcp doctor` | 1 when a check fails |
+| `lumo records verify` | 1 when a check of the file fails |
+| `lumo agents stops show` | 1 when LumoAuth admitted a request of the agent after the stop |
+| `lumo agents kill-switch test` | 1 when a step fails |
 | `lumo migrate auth0` | 1 when any user failed |
 | `lumo upgrade --check` | 2 when the release check could not run |
 
@@ -233,11 +243,13 @@ A script or an agent must avoid a prompt.
 | `lumo config init` | Every value | Use `lumo config set` |
 | `lumo users authenticators remove` | Confirmation | `--yes`; without a terminal the command refuses to run without it |
 | `lumo users identities unlink` | Confirmation | `--yes`; same rule |
+| `lumo agents delete`, `apps delete`, `users delete`, `groups delete`, `roles delete`, `permissions delete`, `social delete`, `webhooks delete`, `mcp servers delete`, `agents enrollments delete`, `lumo api DELETE <path>` | Confirmation | `--yes`; same rule |
 | `lumo identities legacy-saml --relink` | Confirmation | `--dry-run` first, then `--yes` |
+| `lumo mcp tools approve` | Confirmation after it printed the definitions | `--reviewed <file>`, `--tool <name>=<hash>` or `--all --waiting-version <hash>`. It has no `--yes` |
 | `lumo profile delete` | Confirmation on a terminal | `-f` |
 | `lumo upgrade` | Confirmation | `--check` to report only, `--exec` to upgrade without a prompt |
 
-Pass `--yes`, `-f` or `--exec` only after the user approved the exact command.
+Other commands that remove something or lower a protection follow the same rule: `lumo <command> --help` lists `-y, --yes` when the command has the flag. Pass `--yes`, `-f` or `--exec` only after the user approved the exact command.
 
 ## Error codes with a fixed meaning
 

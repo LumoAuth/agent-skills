@@ -163,7 +163,7 @@ export async function handleTunnelRequest(
     deliveryId,
     signedAt: Math.floor(Date.now() / 1000),
     event,
-    tenant: process.env.LUMO_ORG ?? "",
+    tenant: process.env.LUMOAUTH_ORG_ID ?? "",
     data: JSON.parse(rawBody.toString("utf8")) as Record<string, unknown>,
   });
   res.writeHead(200).end();

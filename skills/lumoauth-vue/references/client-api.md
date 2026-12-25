@@ -1,6 +1,6 @@
 # @lumoauth/client API for browser apps
 
-Reference for `@lumoauth/client` 1.4.0. The package runs in a browser and needs Node 18 or newer for the build. It re-exports everything from `@lumoauth/shared`, so one import path is enough.
+Reference for `@lumoauth/client` 1.4.0. The package runs in a browser and needs Node 20 or newer for the build. It re-exports everything from `@lumoauth/shared`, so one import path is enough.
 
 ## Contents
 
@@ -45,7 +45,7 @@ const lumo = new LumoAuth({
 | `timeout` | `number` | `30000` | Request timeout in milliseconds |
 | `fetch` | `typeof fetch` | global `fetch` | Custom implementation, for tests |
 | `headers` | `Record<string, string>` | none | Extra headers on every request |
-| `cache` | `boolean \| { ttl?: number; maxSize?: number }` | on, 5 minutes, 1000 entries | Cache for `permissions.check` results |
+| `cache` | `false \| { ttl: number; maxSize?: number }` | off | Keeps `permissions.check` results for `ttl` milliseconds, at most 60000. `cache: true` throws |
 
 The constructor throws `LumoAuthConfigError` in a browser when `token` is a string that starts with `lmk_`. An organization API key must never reach a browser.
 

@@ -40,7 +40,7 @@ Three paths run the same full erasure. None can be undone.
 | Path | How |
 |---|---|
 | A DSR of type **Erasure (Art. 17)** | Open the request, verify the person's identity, click **Execute erasure** and confirm |
-| An admin deletes the user | Portal user list, **Delete**; or `DELETE /orgs/{orgId}/api/v1/admin/users/{userId}`; or `lumo users delete <user-id>` |
+| An admin deletes the user | Portal user list, **Delete**; or `DELETE /orgs/{orgId}/api/v1/admin/users/{userId}`; or `lumo users delete <user-id> --yes` |
 | The user deletes the account | `/account/privacy`, **Restrict or delete**, when the organization allows self-service deletion |
 
 Show the user what will be deleted and get a confirmation before you run a delete.
@@ -142,7 +142,7 @@ API (scope `admin:analytics:read`, permission `analytics.view`); each returns `{
 
 ```bash
 curl -s "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/analytics/logins?days=7" \
-  -H "Authorization: ApiKey $LUMO_API_KEY"
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY"
 ```
 
 These endpoints take `days` only. For a date range, query the audit log API with `from` and `to`.

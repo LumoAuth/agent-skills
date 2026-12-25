@@ -12,9 +12,9 @@ through `lumo api` or HTTP for the rest.
 
 | Item | Where |
 |---|---|
-| `LUMO_BASE_URL` | `https://app.lumoauth.dev` or `https://eu.app.lumoauth.dev`. Plain variable |
-| `LUMO_ORG` | Organization slug. Plain variable |
-| `LUMO_API_KEY` | Secret of the CI system. An admin creates the key in the portal (`/orgs/{orgId}/portal/settings/api-keys`) with an expiration |
+| `LUMOAUTH_URL` | `https://app.lumoauth.dev` or `https://eu.app.lumoauth.dev`. Plain variable |
+| `LUMOAUTH_ORG_ID` | Organization slug. Plain variable |
+| `LUMOAUTH_API_KEY` | Secret of the CI system. An admin creates the key in the portal (`/orgs/{orgId}/portal/settings/api-keys`) with an expiration |
 | The `lumo` CLI and `jq` | Installed in the job |
 
 Scopes for a pipeline that manages permissions, roles, applications, webhooks and agents:
@@ -47,7 +47,7 @@ roles. The same pattern for the other resources:
 
 ```bash
 #!/usr/bin/env bash
-# lumoauth/apply-apps.sh: applications and webhooks. Needs LUMO_BASE_URL, LUMO_ORG, LUMO_API_KEY.
+# lumoauth/apply-apps.sh: applications and webhooks. Needs LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_API_KEY.
 set -euo pipefail
 
 # Applications have no slug. Find one by its exact name.
@@ -109,7 +109,7 @@ Rules for such a script:
 | Value | Returned by | In the response |
 |---|---|---|
 | Client secret of an application | `lumo apps create`, `lumo apps rotate-secret` | `data.secret` on create |
-| Agent API key or client secret | `lumo agents create`, `lumo agents rotate-credentials` | in `data`; read the response of the installed version |
+| Agent API key or client secret | `lumo agents create --type api_key` or `--type client_secret`, `lumo agents rotate-credentials` | in `data`; read the response of the installed version |
 | Webhook signing secret | `lumo webhooks create`, `POST /admin/webhooks/{id}/rotate-secret` | `data.secret` |
 
 Write each one to the secret store in the step that creates it. A lost value cannot be read
@@ -135,10 +135,10 @@ jobs:
     permissions:
       contents: read
     env:
-      LUMO_BASE_URL: https://app.lumoauth.dev
-      LUMO_ORG: acme-corp
-      LUMO_API_KEY: ${{ secrets.LUMO_API_KEY }}
-      LUMO_OUTPUT_FORMAT: json
+      LUMOAUTH_URL: https://app.lumoauth.dev
+      LUMOAUTH_ORG_ID: acme-corp
+      LUMOAUTH_API_KEY: ${{ secrets.LUMOAUTH_API_KEY }}
+      LUMOAUTH_OUTPUT_FORMAT: json
     steps:
       - uses: actions/checkout@v4
       - name: Install the lumo CLI
@@ -182,7 +182,7 @@ spec:
           image: registry.example.com/tools/lumo-tools:1.0.0 # an image with lumo, jq and the script
           envFrom:
             - secretRef:
-                name: lumoauth-admin # LUMO_BASE_URL, LUMO_ORG, LUMO_API_KEY
+                name: lumoauth-admin # LUMOAUTH_URL, LUMOAUTH_ORG_ID, LUMOAUTH_API_KEY
           command: ["bash", "/opt/lumoauth/apply.sh"]
 ```
 

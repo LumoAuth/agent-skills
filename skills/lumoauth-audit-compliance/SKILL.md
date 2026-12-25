@@ -87,7 +87,7 @@ Admin API paths are relative to `{base}/orgs/{orgId}/api/v1`. Where the table sa
 
 ### 1. Query the audit log
 
-With the CLI (set `LUMO_ORG` and `LUMO_API_KEY`, or sign in with `lumo login`):
+With the CLI (set `LUMOAUTH_ORG_ID` and `LUMOAUTH_API_KEY`, or sign in with `lumo login`):
 
 ```bash
 lumo logs list --from 2026-11-01 --to 2026-11-08 --limit 50 -o json
@@ -103,7 +103,7 @@ The API has more filters than the CLI flags. Reach them with `lumo api` (the pat
 lumo api GET /audit-logs --query eventType=login.failed --query from=2026-11-01 --query limit=100
 
 curl -s "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/audit-logs?eventType=role.assigned&from=2026-11-01&to=2026-11-08&page=1&limit=100" \
-  -H "Authorization: ApiKey $LUMO_API_KEY"
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY"
 ```
 
 | Filter | Meaning |
@@ -237,10 +237,10 @@ Behaviour to know:
 
 ```bash
 curl -s "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/audit-logs/retention" \
-  -H "Authorization: ApiKey $LUMO_API_KEY"
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY"
 
 curl -s -X PUT "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/audit-logs/retention" \
-  -H "Authorization: ApiKey $LUMO_API_KEY" \
+  -H "Authorization: ApiKey $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"retentionDays": 365, "autoDelete": true}'
 ```
@@ -275,7 +275,7 @@ After an erasure, the user's audit rows stay but are pseudonymised: emails and n
 
 - The two regions are independent. Nothing replicates between them.
 - The region is chosen at sign-up and cannot be changed afterwards. Ask the user which region the organization is in before you write any URL.
-- Every URL of the organization uses the region's base URL: issuer, discovery document, Admin API, SCIM, the CLI (`LUMO_BASE_URL`) and the SDK configuration. A request to the wrong region does not find the organization.
+- Every URL of the organization uses the region's base URL: issuer, discovery document, Admin API, SCIM, the CLI (`LUMOAUTH_URL`) and the SDK configuration. A request to the wrong region does not find the organization.
 - User records, sessions, application configuration, audit logs, signing keys and backups stay in the region. Email, SMS and log sinks go to the providers that the organization configures, in the regions of those providers.
 
 ## Verify

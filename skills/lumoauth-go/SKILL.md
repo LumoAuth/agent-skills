@@ -1,7 +1,7 @@
 ---
 name: lumoauth-go
 description: >-
-  Adds LumoAuth to Go web apps and services with the Go SDK github.com/lumoauth/lumo-auth-go:
+  Adds LumoAuth to Go web apps and services with the Go SDK github.com/lumoauth/lumo-auth-go/v2:
   browser sign-in (OAuth 2.1 authorization code with PKCE and a cookie session) through
   NewWebAuth, WebConfig, Router, Middleware, RequireAuth, RequireAuthRedirect and UserFromContext
   on net/http, chi or gorilla/mux; server-side RBAC, Zanzibar (ReBAC) and ABAC checks through
@@ -20,7 +20,7 @@ metadata:
 # LumoAuth for Go
 
 Add LumoAuth sign-in to a Go web app, check permissions from Go code, and verify LumoAuth access
-tokens on a Go API. The SDK is one module, `github.com/lumoauth/lumo-auth-go`, imported as
+tokens on a Go API. The SDK is one module, `github.com/lumoauth/lumo-auth-go/v2`, imported as
 `lumoauth`. It needs Go 1.22 or later and has one dependency (`github.com/gorilla/sessions`).
 
 ## When to use
@@ -77,28 +77,28 @@ the CLI accept `http://` only for `localhost`, `127.0.0.1` and `[::1]`. Every ot
 ### 1. Install
 
 ```bash
-go get github.com/lumoauth/lumo-auth-go
+go get github.com/lumoauth/lumo-auth-go/v2
 ```
 
 To start a new project instead, scaffold a chi starter and skip to step 4:
 
 ```bash
 lumo login --org acme-corp
-lumo init --framework go --dir ./my-app --client-id "$LUMO_CLIENT_ID"
+lumo init --framework go --dir ./my-app --client-id "$LUMOAUTH_CLIENT_ID"
 cd ./my-app && go get github.com/lumoauth/lumo-auth-go@latest && go mod tidy && go run .
 ```
 
 The scaffold writes `main.go`, `go.mod`, `.gitignore` and a `.env` that holds the base URL, the
-organization slug, the client ID and a generated `SESSION_SECRET`. Add `LUMO_CLIENT_SECRET` to
+organization slug, the client ID and a generated `SESSION_SECRET`. Add `LUMOAUTH_CLIENT_SECRET` to
 `.env` for a confidential client.
 
 ### 2. Set the environment
 
 ```bash
-export LUMO_BASE_URL=https://app.lumoauth.dev
-export LUMO_ORG_ID=acme-corp
-export LUMO_CLIENT_ID=...        # from the OAuth application
-export LUMO_CLIENT_SECRET=...    # from the OAuth application; server only
+export LUMOAUTH_URL=https://app.lumoauth.dev
+export LUMOAUTH_ORG_ID=acme-corp
+export LUMOAUTH_CLIENT_ID=...        # from the OAuth application
+export LUMOAUTH_CLIENT_SECRET=...    # from the OAuth application; server only
 export SESSION_SECRET=...        # openssl rand -hex 32
 export LOCAL_HTTP=1              # development over http://localhost only
 export PORT=3000
@@ -120,15 +120,15 @@ import (
 	"net/http"
 	"os"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {
 	auth, err := lumoauth.NewWebAuth(lumoauth.WebConfig{
-		BaseURL:       os.Getenv("LUMO_BASE_URL"),
-		Organization:  os.Getenv("LUMO_ORG_ID"),
-		ClientID:      os.Getenv("LUMO_CLIENT_ID"),
-		ClientSecret:  os.Getenv("LUMO_CLIENT_SECRET"),
+		BaseURL:       os.Getenv("LUMOAUTH_URL"),
+		Organization:  os.Getenv("LUMOAUTH_ORG_ID"),
+		ClientID:      os.Getenv("LUMOAUTH_CLIENT_ID"),
+		ClientSecret:  os.Getenv("LUMOAUTH_CLIENT_SECRET"),
 		SessionSecret: os.Getenv("SESSION_SECRET"),
 		// The session cookie is Secure by default. Plain-HTTP localhost needs it off.
 		CookieSecure: lumoauth.Bool(os.Getenv("LOCAL_HTTP") != "1"),
@@ -237,7 +237,7 @@ import (
 	"fmt"
 	"log"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {
@@ -271,7 +271,7 @@ Rules that the server applies:
   the Admin API. It does not work on the ABAC, agent or JIT routes.
 - A check about someone other than the caller (`CheckOptions.UserID`, `CheckOptions.AgentID`, a
   Zanzibar subject that is not the caller, `Zanzibar.Expand`) needs the `authz:check` scope on the
-  API key or token, or the `authz.check` permission. Without `CheckOptions`, an API key check is
+  API key or token. Without `CheckOptions`, an API key check is
   about the member who created the key.
 - ABAC (`client.Abac`) needs a user access token with `abac:read`. Add the scope to
   `WebConfig.Scope` and call it through `auth.ClientForRequest(r)`.
@@ -362,7 +362,7 @@ A denied check is `false, nil`, not an error. The sentinels and error types are 
 
 Security rules for this integration:
 
-- Keep `LUMO_CLIENT_SECRET`, `SESSION_SECRET` and API keys on the server. Never send them to the
+- Keep `LUMOAUTH_CLIENT_SECRET`, `SESSION_SECRET` and API keys on the server. Never send them to the
   browser and never commit them.
 - Never log access tokens, refresh tokens, ID tokens or the session cookie.
 - Leave `CookieSecure` unset (true) in production. Do not use `SkipCertValidation`.

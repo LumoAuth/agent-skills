@@ -45,7 +45,7 @@ Use another skill when:
 | Base URL and organization slug | `https://app.lumoauth.dev` or `https://eu.app.lumoauth.dev`; the slug in the portal URL, for example `acme-corp` |
 | Portal permissions | `agents.view` to see agents and rules; `agents.edit` to change agents and access rules; `agents.delete` to delete; `settings.manage` for security signals and organization settings |
 | Admin API credential | An organization API key (`lmk_...`) with the scopes `admin:agents:read` and `admin:agents:write`, or an admin access token. Keep it in an environment variable |
-| CLI | `lumo login`, or `LUMO_API_KEY`, `LUMO_ORG` and `LUMO_BASE_URL` in the environment |
+| CLI | `lumo login`, or `LUMOAUTH_API_KEY`, `LUMOAUTH_ORG_ID` and `LUMOAUTH_URL` in the environment |
 | Agent ID | The public id `agt_...` from the agent list |
 
 Ask the user for a value that you cannot find. Every command in this skill that changes or deletes something must be shown to the user before it runs. Suspending the wrong agent stops a production workload; revoking is permanent.
@@ -88,7 +88,7 @@ Choose the action with the user:
 | Pause while you investigate | `suspended` | yes | row menu **⋯ → Suspend**, or **Suspend** on the agent's page | `lumo api POST /agents/{agentId}/disable` |
 | Take out of service | `inactive` | yes | no portal action (the dormancy job also sets it) | `lumo api POST /agents/{agentId}/deactivate` |
 | Retire for good | `revoked` | **no** | row menu **⋯ → Revoke** | `lumo api PATCH /agents/{agentId} --data '{"status":"revoked"}'` |
-| Remove the record | deleted | no | row menu **⋯ → Delete** | `lumo agents delete {agentId}` |
+| Remove the record | deleted | no | row menu **⋯ → Delete** | `lumo agents delete {agentId} --yes` |
 | Bring back | `active` | | row menu **⋯ → Reactivate** | `lumo agents enable {agentId}` |
 
 Example, shown to the user before it runs:

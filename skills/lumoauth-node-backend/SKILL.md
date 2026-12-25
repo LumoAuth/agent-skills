@@ -39,7 +39,7 @@ Do not use this skill when:
 
 ## Before you start
 
-Requirement: Node.js 18 or newer. The package throws in a browser.
+Requirement: Node.js 20 or newer. The package throws in a browser.
 
 Collect these values. Ask the user for any value that you cannot find. Do not guess one.
 
@@ -263,7 +263,7 @@ Security rules:
 | `403` with `requiredScopes` on the error | The user token lacks a scope, for example `authz:read` for `permissions.list()` or `abac:read` for ABAC | Request the scope at sign-in in the frontend and allow it on the OAuth application |
 | A check with `userId` throws `LumoAuthPermissionDeniedError` | The API key lacks the `authz:check` scope | Create a key with that scope |
 | A check with `userId` throws `LumoAuthNotFoundError` | The ID is not a LumoAuth user ID of this organization | Pass the token's `sub`, not an email or the app's own ID |
-| A role change shows up minutes later | A long-lived client caches `permissions.check()` results for 5 minutes | Pass `cache: false` or a shorter `cache: { ttl }`, or call `lumo.permissions.clearCache()` |
+| A role change shows up late | The client was created with the `cache` option, which keeps `permissions.check()` results for up to 60 seconds | Remove the option, use a shorter `ttl`, or call `lumo.permissions.clearCache()` |
 | `LumoAuthConfigError` that mentions `@lumoauth/api-client` | `lumo.api` was used without the generated client | Install it. See [references/admin-api-and-m2m.md](references/admin-api-and-m2m.md) |
 
 ## Related skills

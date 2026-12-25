@@ -124,7 +124,7 @@ Most integrations need no change in the customer's app. The exceptions:
 - **CAPTCHA with a custom sign-in form.** An app that posts credentials to the JSON login endpoint must send the widget's token as `captcha_token`. Without a valid token the endpoint answers `400` with `"status": "captcha_required"`. Apps that use the hosted login page need no change: the page renders the widget.
 - **Key storage.** Tokens are verified against the same JWKS URL as before. A new key has a new `kid`; an app that caches the JWKS must refetch on an unknown `kid` (the LumoAuth SDKs and standard JWT libraries do).
 - **Email provider.** Mail arrives from the organization's From address. Update SPF, DKIM and DMARC records at the provider, and any allow-list in the app's tests.
-- **Deploy targets.** The synced variables are named `LUMO_CLIENT_ID` and `LUMO_CLIENT_SECRET`. Map them to the names that the app's SDK reads if they differ.
+- **Deploy targets.** The synced variables are named `LUMOAUTH_CLIENT_ID` and `LUMOAUTH_CLIENT_SECRET` in a new target. A target that was synced earlier keeps its names. Map them to the names that the app's SDK reads if they differ.
 - **Plan-gated API calls.** An API call to a feature that the plan lacks returns `403` with `"error": "feature_not_in_plan"` or `"plan_limit_reached"` and an `upgrade` object. Surface that message to the user; do not retry.
 
 ## Verify

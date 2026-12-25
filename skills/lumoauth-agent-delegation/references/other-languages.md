@@ -4,8 +4,8 @@ Each example does what the Python and TypeScript examples in `SKILL.md` do: the 
 user's access token plus its own token for a delegated token whose audience is
 `https://api.example.com`.
 
-All agent classes read `LUMOAUTH_URL`, `LUMOAUTH_ORG_ID`, `AGENT_CLIENT_ID` and
-`AGENT_CLIENT_SECRET`. The agent needs **May act on behalf of users** switched on in the portal.
+All agent classes read `LUMOAUTH_URL`, `LUMOAUTH_ORG_ID`, `LUMOAUTH_AGENT_CLIENT_ID` and
+`LUMOAUTH_AGENT_CLIENT_SECRET`. The agent needs **May act on behalf of users** switched on in the portal.
 Run this code on a server only.
 
 | | Go | .NET | Java | PHP |
@@ -29,7 +29,7 @@ import (
 	"log"
 	"os"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {
@@ -69,7 +69,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func documents(w http.ResponseWriter, r *http.Request) {
@@ -171,8 +171,8 @@ $lumo = new LumoAuth();      // reads LUMOAUTH_URL and LUMOAUTH_ORG_ID
 
 // The agent's own token (client credentials).
 $agentTokens = $lumo->auth->clientCredentials(
-    getenv('AGENT_CLIENT_ID'),
-    getenv('AGENT_CLIENT_SECRET'),
+    getenv('LUMOAUTH_AGENT_CLIENT_ID'),
+    getenv('LUMOAUTH_AGENT_CLIENT_SECRET'),
 );
 
 $delegated = $lumo->delegation->exchange(

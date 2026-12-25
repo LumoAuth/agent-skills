@@ -76,7 +76,7 @@ SESSION_KEY = "__lumoauth"
 T = TypeVar("T")
 
 # No API key is needed: token requests authenticate with the client ID and secret.
-_oauth = LumoAuth(org_id=os.environ["LUMO_ORG_ID"], base_url=os.environ["LUMO_BASE_URL"])
+_oauth = LumoAuth(org_id=os.environ["LUMOAUTH_ORG_ID"], base_url=os.environ["LUMOAUTH_URL"])
 
 
 def _access_token(request: Request) -> Optional[str]:
@@ -94,8 +94,8 @@ def _refresh(request: Request) -> Optional[str]:
     try:
         fresh = _oauth.auth.refresh_token(
             refresh_token,
-            client_id=os.environ["LUMO_CLIENT_ID"],
-            client_secret=os.environ.get("LUMO_CLIENT_SECRET") or None,
+            client_id=os.environ["LUMOAUTH_CLIENT_ID"],
+            client_secret=os.environ.get("LUMOAUTH_CLIENT_SECRET") or None,
         )
     except LumoAuthApiError:
         # The refresh token is no longer accepted: end the local session.
@@ -117,8 +117,8 @@ def as_user(request: Request, call: Callable[[LumoAuth], T]) -> T:
             raise HTTPException(status_code=401, detail={"error": "unauthenticated"})
         current = token
         client = LumoAuth(
-            org_id=os.environ["LUMO_ORG_ID"],
-            base_url=os.environ["LUMO_BASE_URL"],
+            org_id=os.environ["LUMOAUTH_ORG_ID"],
+            base_url=os.environ["LUMOAUTH_URL"],
             token_provider=lambda: current,
         )
         try:
@@ -167,7 +167,7 @@ SESSION_KEY = "__lumoauth"
 POST_LOGOUT_REDIRECT = "https://app.example.com/"  # registered as a post-logout redirect URI
 
 router = APIRouter()
-_oauth = LumoAuth(org_id=os.environ["LUMO_ORG_ID"], base_url=os.environ["LUMO_BASE_URL"])
+_oauth = LumoAuth(org_id=os.environ["LUMOAUTH_ORG_ID"], base_url=os.environ["LUMOAUTH_URL"])
 
 
 @router.post("/signout")
@@ -181,8 +181,8 @@ def signout(request: Request) -> RedirectResponse:
             _oauth.auth.revoke(
                 refresh_token,
                 token_type_hint="refresh_token",
-                client_id=os.environ["LUMO_CLIENT_ID"],
-                client_secret=os.environ.get("LUMO_CLIENT_SECRET") or None,
+                client_id=os.environ["LUMOAUTH_CLIENT_ID"],
+                client_secret=os.environ.get("LUMOAUTH_CLIENT_SECRET") or None,
             )
         except LumoAuthError:
             pass  # sign-out must complete even when revocation fails
@@ -191,7 +191,7 @@ def signout(request: Request) -> RedirectResponse:
     if tokens.get("id_token"):
         params["id_token_hint"] = tokens["id_token"]
     end_session = (
-        f"{os.environ['LUMO_BASE_URL']}/orgs/{os.environ['LUMO_ORG_ID']}/api/v1/oauth/logout"
+        f"{os.environ['LUMOAUTH_URL']}/orgs/{os.environ['LUMOAUTH_ORG_ID']}/api/v1/oauth/logout"
     )
     return RedirectResponse(f"{end_session}?{urlencode(params)}", status_code=303)
 ```
@@ -202,7 +202,7 @@ Include it with `app.include_router(router)` and use a `POST` form for the sign-
 
 | Secret | Where it may be |
 |---|---|
-| `LUMO_CLIENT_SECRET` | Server environment or secrets manager only |
+| `LUMOAUTH_CLIENT_SECRET` | Server environment or secrets manager only |
 | `LUMOAUTH_API_KEY` (`lmk_...`) | Server environment or secrets manager only. Give it only the scopes that the app uses, for example `authz:check` |
 | `SESSION_SECRET` | Server environment or secrets manager only |
 

@@ -69,7 +69,7 @@ A refused body returns `422` with the reason after `body_html:`.
 ## Write, preview, revert
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 
 # Read the current template (default or custom)
 lumo api GET /email-templates/email_verification
@@ -84,7 +84,7 @@ lumo api PUT /email-templates/email_verification --data '{
 lumo api POST /email-templates/email_verification/preview --data '{}'
 
 # Back to the built-in default
-lumo api DELETE /email-templates/email_verification
+lumo api DELETE /email-templates/email_verification --yes
 ```
 
 The preview response contains `type`, `subject` and `html`.
@@ -93,7 +93,7 @@ With `curl`:
 
 ```bash
 curl -sS -X PUT "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/email-templates/password_reset" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "subject": "Reset your {{tenant_name}} password",
@@ -129,7 +129,7 @@ lumo api PUT /email-templates/password_reset --data '{
   "body_html": "<p>Bonjour {{user_name}},</p><p><a href=\"{{reset_url}}\">Choisir un nouveau mot de passe</a></p>"
 }'
 
-lumo api DELETE /email-templates/password_reset --query locale=fr
+lumo api DELETE /email-templates/password_reset --query locale=fr --yes
 ```
 
 LumoAuth sends the most specific version that exists:

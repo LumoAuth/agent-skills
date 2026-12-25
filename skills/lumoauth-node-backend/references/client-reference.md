@@ -49,7 +49,7 @@ assertServerOnly('billing/server.ts');
 
 ## `lumo.permissions` (RBAC)
 
-Subject argument for every check: `{ userId?: string; agentId?: string }`. Leave it out to check the principal behind the credential. `userId` is a LumoAuth user ID (the `sub` claim). `agentId` is an agent ID (`agt_...`). Passing both throws `LumoAuthValidationError`. Naming a subject other than the caller needs the `authz:check` scope on the credential, or the `authz.check` permission.
+Subject argument for every check: `{ userId?: string; agentId?: string }`. Leave it out to check the principal behind the credential. `userId` is a LumoAuth user ID (the `sub` claim). `agentId` is an agent ID (`agt_...`). Passing both throws `LumoAuthValidationError`. Naming a subject other than the caller needs the `authz:check` scope on the credential.
 
 | Method | Returns | Notes |
 |---|---|---|
@@ -73,10 +73,10 @@ Subject argument for every check: `{ userId?: string; agentId?: string }`. Leave
 |---|---|---|
 | `check({ object, relation, subject })` | `Promise<boolean>` | True when the relation exists directly or through inheritance |
 | `checkDetailed({ object, relation, subject })` | `Promise<{ allowed, object, relation, subject? }>` | |
-| `expand({ object, relation })` | `Promise<ZanzibarUsersetNode>` | The tree of subjects that have the relation. Always needs `authz:check` or `authz.check` |
+| `expand({ object, relation })` | `Promise<ZanzibarUsersetNode>` | The tree of subjects that have the relation. Always needs `authz:check` |
 | `isViewer(object, subject)`, `isEditor(...)`, `isOwner(...)`, `isMember(...)`, `isAdmin(...)` | `Promise<boolean>` | Shortcuts for the relations `viewer`, `editor`, `owner`, `member`, `admin` |
 
-A check about the caller itself (`user:{own id}`) needs no extra privilege. A check about anyone else needs `authz:check` or `authz.check`; otherwise LumoAuth answers `403` with the code `INSUFFICIENT_PERMISSIONS`.
+A check about the caller itself (`user:{own id}`) needs no extra privilege. A check about anyone else needs `authz:check`; otherwise LumoAuth answers `403` with the code `INSUFFICIENT_PERMISSIONS`.
 
 ## `lumo.abac` (ABAC)
 
@@ -133,7 +133,7 @@ For a server-side sign-in flow in Express use `lumoauth-express`, which wraps th
 - Only `permissions.check()` reads the cache. `checkBulk()` writes to it.
 - The key includes the subject, the permission and the context, so answers for different users do not mix inside one client.
 - The cache is in memory and per client object. A client that is created for each request starts empty.
-- Default lifetime 5 minutes. After the app changes a user's roles, call `lumo.permissions.clearCache()`, or use a short `ttl`.
+- Off by default. `cache: { ttl: 30_000 }` switches it on. `ttl` is in milliseconds, at most 60000, and `cache: true` throws. After the app changes a user's roles, call `lumo.permissions.clearCache()`, or use a short `ttl`.
 
 ## Errors
 

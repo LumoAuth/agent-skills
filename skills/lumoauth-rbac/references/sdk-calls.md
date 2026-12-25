@@ -6,7 +6,7 @@ One verified permission check per LumoAuth SDK, plus the bulk, any and all varia
 
 | Credential in the SDK | A check without a subject is about | To check another user |
 |---|---|---|
-| User access token (browser, or a backend that forwards the user's token) | The user of the token | Not possible unless the user holds the `authz.check` permission or the token has the `authz:check` scope and the user holds `policies.view` |
+| User access token (browser, or a backend that forwards the user's token) | The user of the token | Not possible unless the token has the `authz:check` scope and the user holds `policies.view` |
 | Organization API key (`lmk_...`, backend) | The administrator who created the key | Pass the user ID. The key needs the `authz:check` scope and its creator must hold `policies.view` |
 
 Rules that apply to every SDK:
@@ -48,7 +48,7 @@ const canPublish = await lumo.permissions.checkAll(['reports.edit', 'reports.pub
 
 `checkDetailed`, `checkAnyDetailed` and `checkAllDetailed` take the same arguments and return the full response. `@lumoauth/backend` throws when it is constructed in a browser. Requires Node.js 18 or later.
 
-Cache: `check` and `checkBulk` results are kept in memory for 5 minutes (at most 1,000 entries) unless the constructor gets `cache: false` or `cache: { ttl: 30_000, maxSize: 500 }`. `lumo.permissions.clearCache()` empties it.
+Cache: no result is kept by default. With `cache: { ttl: 30_000, maxSize: 500 }` in the constructor, `check` and `checkBulk` results are kept in memory for `ttl` milliseconds (at most 60000, and at most 1,000 entries). `cache: true` throws. `lumo.permissions.clearCache()` empties it.
 
 ## TypeScript: `@lumoauth/client` (browser, the signed-in user)
 
@@ -124,7 +124,7 @@ can_publish = lumo.permissions.check_all(["reports.edit", "reports.publish"], us
 
 To check as the user with the user's own token, build the client with `token_provider=lambda: access_token` and omit `user_id`. Errors derive from `lumoauth.errors.LumoAuthError`. Requires Python 3.9 or later.
 
-## Go: `github.com/lumoauth/lumo-auth-go`
+## Go: `github.com/lumoauth/lumo-auth-go/v2`
 
 ```go
 package main
@@ -134,7 +134,7 @@ import (
 	"log"
 	"os"
 
-	lumoauth "github.com/lumoauth/lumo-auth-go"
+	lumoauth "github.com/lumoauth/lumo-auth-go/v2"
 )
 
 func main() {

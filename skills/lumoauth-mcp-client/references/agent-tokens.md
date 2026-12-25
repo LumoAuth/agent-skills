@@ -65,7 +65,7 @@ headers = credential.headers("POST", "https://mcp.example.com/mcp")
 ### Go
 
 ```go
-// Imports: "context", "log", lumoauth "github.com/lumoauth/lumo-auth-go".
+// Imports: "context", "log", lumoauth "github.com/lumoauth/lumo-auth-go/v2".
 ctx := context.Background()
 agent, err := lumoauth.NewAgent(lumoauth.AgentConfig{}) // reads the environment variables above
 if err != nil {
@@ -182,7 +182,7 @@ Call `credential.headers(method, url)` once for each request: a proof is valid f
 Go:
 
 ```go
-// Imports: "bytes", "context", "log", "net/http", lumoauth "github.com/lumoauth/lumo-auth-go".
+// Imports: "bytes", "context", "log", "net/http", lumoauth "github.com/lumoauth/lumo-auth-go/v2".
 ctx := context.Background()
 signer, err := lumoauth.NewDPoPSigner() // a new P-256 key, ES256 proofs
 if err != nil {

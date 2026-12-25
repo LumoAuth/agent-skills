@@ -107,7 +107,7 @@ For request and response bodies, limits and error codes of each call, read [refe
 |---|---|---|
 | The backend, about the user of the current request | Organization API key with scope `authz:check` (creator holds `policies.view`) | Any user or agent of the organization. Name the user in the call |
 | The browser, about the signed-in user | The user's own access token | The user itself. No extra scope |
-| A user token, about someone else | The token has scope `authz:check` and the user holds `policies.view`, or the user holds the `authz.check` permission (the built-in Tenant Admin role has it) | Any subject |
+| A user token, about someone else | The token has scope `authz:check` and the user holds `policies.view` | Any subject |
 
 Rules:
 
@@ -178,7 +178,7 @@ Hide or disable controls that the user cannot use. Do this for usability only. A
 ### 6. Plan caching and failure
 
 - **Fail closed.** A timeout, a network error, a `5xx` or an unexpected body is a denial. Never default to "allowed". Decide with the user whether a denial from an outage shows as `403` or `503`.
-- `@lumoauth/backend` and `@lumoauth/client` cache `permissions.check` and `checkBulk` results in memory for 5 minutes by default, per permission, context and subject. Relationship and ABAC checks are not cached. Set `cache: false` or `cache: { ttl: 30_000 }` when a role change must show sooner, or when attribute policies depend on time or stored attributes. The other SDKs do not cache.
+- No SDK keeps a permission answer by default. `@lumoauth/backend` and `@lumoauth/client` have the option `cache: { ttl: 30_000 }` (milliseconds, at most 60000) for `permissions.check`. A revoked permission can then keep passing for up to `ttl`. Leave it out when a role change must show at once, or when attribute policies depend on time or stored attributes. Relationship and ABAC checks are never cached.
 - If the application adds its own cache, key it by user, action and object, keep the lifetime short, and never cache across users.
 - Use the bulk call to cut round trips: at most 100 permissions per `check-bulk` request.
 - Set a request timeout on the check that fits the latency budget of the route.
@@ -214,13 +214,13 @@ Expected: `"allowed": true` and `"subject_id"` equal to the ID that you sent. If
 | Symptom | Cause | Fix |
 |---|---|---|
 | Every check returns `true` | No subject in the call, so the answer is about the API key's creator | Pass `{ userId }` (`subject` in raw HTTP) |
-| `403` with code `INSUFFICIENT_PERMISSIONS` | The call names another subject, and the credential has neither the `authz:check` scope (with `policies.view` for its owner) nor the `authz.check` permission | Create the API key with `authz:check` as an administrator who holds `policies.view` |
+| `403` with code `INSUFFICIENT_PERMISSIONS` | The call names another subject, and the credential lacks the `authz:check` scope, or its owner lacks `policies.view` | Create the API key with `authz:check` as an administrator who holds `policies.view` |
 | `404` with code `SUBJECT_NOT_FOUND` | The ID is not a user of this organization | Send the `sub` claim, not an email or an application ID |
 | `403 forbidden` with `details.required_scopes` | The route needs a user scope: `authz:read` for the permission list, `abac:read` or `abac:write` for ABAC | Add the scope to the application's allowed scopes and request it at sign-in. An API key cannot hold these scopes |
 | `401` when a backend forwards the user's token to the check | The token was issued for the application's own API (`resource=...`) | Check with the API key and the user ID |
 | `400` on a check | An API key and a bearer token in one request, or more than 100 permissions | Send one credential. Split the list |
 | The UI hides a button but the API still performs the action | Only the browser checks | Add the server check |
-| Access stays for minutes after a role is removed | The JS SDK cache (5 minutes) or the application's own cache | Lower the lifetime or disable the cache |
+| Access stays for a time after a role is removed | The `cache` option of the JS SDK (at most 60 seconds) or the application's own cache | Lower the lifetime or remove the cache |
 | An outage lets every request through | The code treats an exception as allowed | Deny on every error |
 | A relationship is ignored by `permissions.check` | That call does not read object relationships | Use `zanzibar.check` or the AuthZEN evaluation |
 | An allow policy gives access to users without the role | An allow policy grants on its own in the permission check | Put the role or permission in the policy's conditions, or use a deny policy |

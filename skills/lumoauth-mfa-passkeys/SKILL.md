@@ -83,12 +83,12 @@ Admin API paths are relative to `{base}/orgs/{orgId}/api/v1`. Users enroll and m
 ### 1. Read the current policy
 
 ```bash
-export LUMO_ORG=acme-corp
+export LUMOAUTH_ORG_ID=acme-corp
 lumo mfa policy get -o json
 lumo mfa coverage
 ```
 
-For the EU region, also set `LUMO_BASE_URL=https://eu.app.lumoauth.dev`.
+For the EU region, also set `LUMOAUTH_URL=https://eu.app.lumoauth.dev`.
 
 ### 2. Choose the requirement mode and the factors
 
@@ -115,7 +115,7 @@ The same change through the API. `PUT` accepts a partial body:
 
 ```bash
 curl -sS -X PUT "https://app.lumoauth.dev/orgs/acme-corp/api/v1/admin/policies/mfa" \
-  -H "X-API-Key: $LUMO_API_KEY" \
+  -H "X-API-Key: $LUMOAUTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"requirement": "required", "grace_period_days": 14, "min_tier_step_up": 3}'
 ```
@@ -246,7 +246,7 @@ Admins cannot switch MFA off for one user. Two actions exist:
 
 ```bash
 lumo users authenticators list jane@example.com
-lumo users authenticators remove USER_ID totp:12
+lumo users authenticators remove USER_ID totp:12 --yes
 lumo users tap jane@example.com --reason "Lost phone; identity verified by video call" --ttl 60
 ```
 
