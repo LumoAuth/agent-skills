@@ -85,7 +85,7 @@ import { lumoAuthConfig } from './lib/lumoauth-config';
 export default lumoAuthMiddleware({ ...lumoAuthConfig, protect: ['/dashboard/:path*'] });
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  matcher: ['/((?!_next/static|_next/image).*)'],
 };
 ```
 
@@ -231,7 +231,7 @@ import { lumoAuthMiddleware } from '@lumoauth/nextjs/server';
 export default lumoAuthMiddleware();
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  matcher: ['/((?!_next/static|_next/image).*)'],
 };
 ```
 

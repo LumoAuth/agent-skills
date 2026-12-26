@@ -107,11 +107,11 @@ import { lumoAuthMiddleware } from '@lumoauth/nextjs/server';
 export default lumoAuthMiddleware({ protect: ['/profile/:path*', '/dashboard/:path*'] });
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  matcher: ['/((?!_next/static|_next/image).*)'],
 };
 ```
 
-Every path that `protect` does not list stays public. Keep the matcher wide: a route that the middleware does not run on gets no token refresh.
+Every path that `protect` does not list stays public. Keep the matcher wide: a route that the middleware does not run on gets no token refresh and no sign-in check. Do not leave out every path that holds a dot: a page such as `/dashboard/john.doe` would then open without a session. When an existing app has such a matcher (`.*\\..*`), replace it.
 
 ### 5. Read the session on the server
 
