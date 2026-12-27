@@ -150,8 +150,9 @@ Bodies are `{"error": "<code>", "error_description": "…"}`.
 | `forbidden` | 403 | A resource asked to verify a token of another resource |
 | `rate_limit_exceeded` | 429 | The rate limit of the endpoint (60 requests per minute per IP address on most AAuth endpoints) |
 
-The five reasons in a `401` challenge are deliberately general: `Missing or invalid Agent-Auth
-header`, `Request signature verification failed`, `Signature nonce already used`, `Invalid agent
+The six reasons in a `401` challenge are deliberately general: `Missing or invalid Agent-Auth
+header`, `Request signature verification failed`, `Signature nonce already used`,
+`Signature nonce too short: use at least 12 random bytes, base64url-encoded`, `Invalid agent
 token`, `Signature key does not match agent token binding`. The response never says whether an
 agent is registered or which key was unknown. An organization admin finds the detail in the audit
 log: `aauth.signature_verification_failed` for signature failures and

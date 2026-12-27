@@ -31,11 +31,11 @@ Query parameters:
 | `targetId` | | ID of the affected resource |
 | `severity` | | `info`, `warning`, `error`, `critical` |
 | `ipAddress` | | Source IP as stored |
-| `search` | | Keyword search across the entry |
+| `search` | | Keyword search across the entry; letter case does not matter |
 | `from` | `startDate` | Start of the range, ISO 8601 |
 | `to` | `endDate` | End of the range, ISO 8601 |
 
-A date value that cannot be parsed is ignored, and the request then returns unfiltered dates. Check the format when a range seems to have no effect.
+A date value that cannot be parsed is refused with `400`.
 
 Response envelope:
 
@@ -121,7 +121,7 @@ Failure rows for credentials and `403` responses are limited to one per credenti
 | `from` / `startDate`, `to` / `endDate` | ISO 8601 | - |
 
 - The response body is the file (`Content-Disposition: attachment`), not a JSON envelope.
-- Maximum 10,000 rows per request. The other list filters (`actorId`, `targetId`, `severity`, `search`) do not apply to the export.
+- Maximum 10,000 rows per request, the newest first. When more match, the response has `X-Export-Truncated: true`. The other list filters (`actorId`, `targetId`, `severity`, `search`) apply too.
 - The export is recorded as `audit.exported`.
 
 ```bash
