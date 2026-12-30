@@ -52,7 +52,7 @@ Collect these values. Ask the user for any value that you cannot find. Do not gu
 | **Browser CORS origins** | `{origin}` | The browser calls the token endpoint. Without the origin the request is blocked right after sign-in. |
 | **Logout → Post-logout redirect URIs** | `{origin}/` | LumoAuth returns here after sign-out. |
 
-Every organization has a public client named **Starter App**. It already allows the redirect URI and the origin for `http://localhost:5173` (Vite) and `http://localhost:3000`. It has no post-logout redirect URI at first; add one. For any other origin, add all three entries and click **Save configuration**.
+Every organization has a public client named **Starter App**. It already allows the redirect URI, the origin and the post-logout redirect URI for `http://localhost:5173` (Vite) and `http://localhost:3000`. For any other origin, add all three entries and click **Save configuration**.
 
 To create a separate application, click **New application** in the portal, choose **Single-page or mobile app**, enter the redirect URI and click **Create application**. Then add the origin and the post-logout URI. Do not create it with `lumo apps create`: that command creates a confidential client and cannot set the CORS origin.
 

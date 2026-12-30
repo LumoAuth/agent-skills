@@ -95,7 +95,7 @@ The SDKs and the `lumo` CLI share these environment variable names: `LUMOAUTH_UR
 curl -fsSL https://raw.githubusercontent.com/LumoAuth/cli/main/install.sh | sh   # or: brew install lumoauth/tap/lumo
 lumo login --org acme-corp        # the user approves in the browser
 lumo doctor                       # confirms the credential and the organization
-lumo apps list                    # find the Starter App client ID
+lumo apps list                    # find the Starter App client ID; on a 403, copy it from Applications in the portal
 lumo init --framework next --dir ./my-app --client-id CLIENT_ID_FROM_THE_LIST
 ```
 
