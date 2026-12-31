@@ -98,7 +98,10 @@ Scopes: `manage:audit:read`.
 
 Scopes: `manage:analytics:read`.
 
-- **Read**: `get_dashboard_analytics`, `get_login_analytics`
+- **Read**: `get_dashboard_analytics`, `get_login_analytics`, `get_next_steps`, `get_attention_summary`, `list_attention_findings`, `get_attention_finding`
+
+No tool answers a security finding. A person answers it in the portal, or with `lumo api` or
+the Admin API.
 
 ## Access policies
 
