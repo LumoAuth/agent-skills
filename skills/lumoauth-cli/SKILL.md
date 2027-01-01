@@ -7,7 +7,7 @@ description: >-
   and `lumo whoami`, JSON output and exit codes for scripts and AI agents, and every command
   group: users, roles, permissions, groups, apps (OAuth clients), agents, mcp (doctor, tools,
   grants), approvals, limits, records (signed action records), tether, webhooks, sessions,
-  tokens, settings, social, mfa, logs (audit logs), org, identities, dev, tunnel, init, migrate,
+  tokens, settings, social, mfa, logs (audit logs), org, identities, sandbox, tunnel, init, migrate,
   api (raw endpoint access), config, profile, upgrade. Use when the user asks to list, create,
   change or delete LumoAuth users, roles, OAuth applications, AI agents, webhooks or settings
   from a shell, a script or a CI job, to check an MCP server, to "use the lumo CLI", to fix a `lumo` 401 or 403 error, or to call an Admin API
@@ -32,6 +32,9 @@ dedicated command.
 - A task in another skill needs a value from the organization (a client ID, a role slug, a
   webhook ID) and a shell is available.
 - A `lumo` command fails with an authentication or permission error.
+- The user has no LumoAuth account yet and wants to check an MCP server or a user export.
+  `lumo mcp doctor <resource-url>` and `lumo migrate assess` need no account, no sign-in and
+  none of the three values below.
 
 Do not use this skill for:
 
@@ -58,9 +61,9 @@ Rules for the whole session:
 - **Show before you change.** Before you run a command that creates, changes or deletes
   something in the organization, show the user the exact command and wait for approval. This
   covers `create`, `update`, `delete`, `set`, `block`, `unblock`, `enable`, `disable`,
-  `suspend`, `deactivate`, `enroll`, `approve`, `deny`, `kind`, `apply`, `clear`, `revoke`, `rotate-*`, `remove`, `link`, `unlink`, `tap`, `token`, `replay`, `dev start`,
-  `dev stop`, `migrate`, and `lumo api` with `POST`, `PUT`, `PATCH` or `DELETE`. Read commands
-  (`list`, `get`, `whoami`, `doctor`, `stats`, `coverage`) need no approval.
+  `suspend`, `deactivate`, `enroll`, `approve`, `deny`, `kind`, `apply`, `clear`, `revoke`, `rotate-*`, `add`, `remove`, `link`, `unlink`, `tap`, `token`, `replay`, `sandbox start`,
+  `sandbox stop`, `migrate auth0`, and `lumo api` with `POST`, `PUT`, `PATCH` or `DELETE`. Read commands
+  (`list`, `get`, `show`, `whoami`, `doctor`, `stats`, `coverage`, `migrate assess`) need no approval.
 - **Pass `-o json` on every command whose output you parse.** Without `-o` the output is a
   table for people. Do not rely on automatic detection of a pipe.
 - **A review is the decision of a person.** Run `lumo approvals approve`, `lumo approvals deny`
@@ -223,7 +226,7 @@ Pass only LumoAuth paths: the command attaches the credential to the request. A 
 | `permissions` | `list`, `get`, `create`, `update`, `delete` |
 | `groups` | `list`, `get`, `create`, `update`, `delete`, `members list\|add\|remove`, `roles get\|set\|add\|remove` |
 | `apps` (OAuth clients) | `list`, `get`, `create`, `update`, `delete`, `rotate-secret` |
-| `agents` | `list`, `get`, `create`, `enroll`, `enrollments`, `update`, `delete`, `enable`, `suspend`, `deactivate`, `rotate-credentials`, `token`, `budget show\|set\|clear`, `stops list\|show\|rules`, `kill-switch test` |
+| `agents` | `list`, `get`, `create`, `enroll`, `enrollments`, `update`, `delete`, `enable`, `suspend`, `deactivate`, `rotate-credentials`, `token`, `budget show\|set\|clear`, `stops list\|show\|rules`, `kill-switch test`, `identity-providers list\|show\|add\|update\|remove` |
 | `mcp` | `servers list\|get\|create\|update\|delete`, `servers key create\|delete`, `tools list\|approve\|kind`, `grants list\|set\|remove\|users\|preset`, `doctor`, `discovery`, `test`, `check-tool` |
 | `approvals`, `jit` | `list`, `show`, `approve`, `deny`; `jit task evaluate` |
 | `limits` | `list`, `show`, `set`, `remove` |
@@ -238,10 +241,10 @@ Pass only LumoAuth paths: the command attaches the credential to the request. A 
 | `mfa` | `policy get`, `policy set`, `coverage` |
 | `logs` (audit logs) | `list`, `get`, `stats`, `export` |
 | `identities` | `legacy-saml` |
-| `dev` (sandbox organizations) | `start`, `list`, `stop` |
+| `sandbox` (sandbox organizations; `dev` is another name of the group) | `start`, `list`, `stop` |
 | `tunnel` | forwards webhook events to a local URL |
-| `init` | scaffolds a starter project (`agent`, `next`, `express`, `fastapi`, `go`) |
-| `migrate` | `auth0` |
+| `init` | scaffolds a starter project (`next-agent`, `mcp-ts`, `mcp-python`, `agent`, `next`, `express`, `fastapi`, `go`) |
+| `migrate` | `assess` (reads an export of Auth0 or Clerk, no account), `auth0` (imports users) |
 | `api` | `lumo api <METHOD> <PATH>` |
 | `config` | `init`, `show`, `set` |
 | `profile` | `list`, `use`, `create`, `delete`, `show` |
@@ -252,12 +255,12 @@ Open the reference file for the group before you write a command with flags:
 - [references/identity-commands.md](references/identity-commands.md): `users` and its
   sub-commands, `roles`, `permissions`, `groups`, `sessions`, `tokens`, `mfa`, `identities`.
 - [references/apps-agents-webhooks-commands.md](references/apps-agents-webhooks-commands.md):
-  `apps`, `agents`, `mcp`, `webhooks`, `social`.
+  `apps`, `agents`, `agents identity-providers`, `mcp`, `webhooks`, `social`.
 - [references/agent-security-commands.md](references/agent-security-commands.md): `approvals`,
   `jit`, `limits`, `records`, `tether`, `agents budget`, `agents stops`, `mcp tools`,
   `mcp grants`.
 - [references/org-and-developer-commands.md](references/org-and-developer-commands.md):
-  `org`, `settings` and the `--set` syntax, `logs`, `dev`, `tunnel`, `init`, `migrate`,
+  `org`, `settings` and the `--set` syntax, `logs`, `sandbox`, `tunnel`, `init`, `migrate`,
   `api`, `completion`, `upgrade`.
 - [references/auth-and-output.md](references/auth-and-output.md): `login`, `whoami`,
   `doctor`, `config`, `profile`, the scope that each command needs, the JSON contract.
@@ -289,7 +292,10 @@ version. When this skill and `--help` disagree, follow `--help`.
 | 404 from `lumo api` | The path was resolved against the Admin API | Start the path with `/orgs/<slug>/api/v1/...` for a route outside the Admin API, or pass `--raw` |
 | `refusing to ... without confirmation` | A destructive command ran without a terminal | Add `--yes` after the user approved the command |
 | `step_up_required` on `users tap` or `users identities link` | With a login token, the server requires a fresh MFA check of the caller | Pass the ID of an approved step-up challenge with `--mfa-challenge`, or use an API key |
-| `403 feature_not_in_plan` on `lumo dev start` | The plan does not include sandbox organizations | Availability depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix) |
+| `403 feature_not_in_plan` on `lumo sandbox start` | The plan does not include sandbox organizations | Availability depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix) |
+| `401 insufficient_user_authentication` on `agents identity-providers add`, `update` or `remove` | The command ran with a login token. The server asks for a sign-in in the last 10 minutes, and a `lumo login` token does not state when the person signed in | `lumo logout`, then an API key with `admin:external-users:write` |
+| `plan_limit_reached` on `agents identity-providers add` | The organization has as many registered identity providers as its plan includes | Read the message: it says the number. Remove a registration that is no longer used, or show the user the billing page that `hint` names |
+| `unknown command "sandbox"` or `unknown command "identity-providers"` | The installed release does not have the command | Show the user `lumo upgrade` |
 
 ## Related skills
 

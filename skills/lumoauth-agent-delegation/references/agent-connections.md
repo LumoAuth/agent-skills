@@ -8,7 +8,7 @@ a refresh token.
 Use a connection when the token comes from a **third-party** provider. For an API that trusts
 LumoAuth tokens, use the token exchange in `SKILL.md`.
 
-Availability depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix).
+Agent connections are part of every plan.
 
 ## Terms
 

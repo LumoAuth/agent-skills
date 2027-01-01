@@ -192,7 +192,7 @@ set, the usage (`api_calls_this_hour`, `api_calls_today`, `tokens_used_this_hour
 `tokens_used_today`, `cost_today_usd`, `cost_this_month_usd`) and `exhausted`. Reading UserInfo
 does not count as a call.
 
-Budgets depend on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix).
+Budgets are part of every plan.
 
 ## Usage reports
 

@@ -180,6 +180,9 @@ names it in `details.required_permissions`.
 | `agents list`, `agents get`, `mcp servers list`, `mcp servers get` | `admin:agents:read` |
 | `agents create`, `update`, `delete`, `enable`, `suspend`, `deactivate`, `rotate-credentials`, `token`; `mcp servers create`, `update`, `delete`; `mcp test` (it mints a token) | `admin:agents:write` (plus `admin:agents:read` for `mcp test`) |
 | `agents enroll`, `mcp discovery` | none from the CLI credential |
+| `agents identity-providers list`, `show` | `admin:external-users:read` |
+| `agents identity-providers add`, `update`, `remove` | `admin:external-users:write` in an API key (plus `admin:external-users:read` for `--add-agent` and `--remove-agent`). A login token is refused with `401 insufficient_user_authentication` |
+| `mcp doctor <resource-url>` without `--agent`, `migrate assess` | none: no account, no sign-in |
 | `approvals`, `limits`, `records`, `tether`, `agents budget`, `agents stops`, `mcp tools`, `mcp grants` | see `agent-security-commands.md` in this folder |
 | `mcp check-tool` | none from the CLI credential; it uses the server key or the MCP server's own client credentials |
 | `webhooks list`, `get`, `deliveries list`, `deliveries get` | `admin:webhooks:read` |
@@ -187,8 +190,8 @@ names it in `details.required_permissions`.
 | `sessions list`, `tokens list` | `admin:sessions:read` |
 | `sessions revoke`, `sessions revoke-all`, `tokens revoke` | `admin:sessions:write` |
 | `logs list`, `get`, `stats`, `export` | `admin:audit:read` |
-| `settings get`, `org get`, `mfa policy get`, `dev list` | `admin:settings:read` |
-| `settings update`, `org update`, `mfa policy set`, `dev start`, `dev stop` | `admin:settings:write` |
+| `settings get`, `org get`, `mfa policy get`, `sandbox list` | `admin:settings:read` |
+| `settings update`, `org update`, `mfa policy set`, `sandbox start`, `sandbox stop` | `admin:settings:write` |
 | `social list`, `social get` | `admin:social:read` |
 | `social create`, `social delete` | `admin:social:write` |
 | `migrate auth0` | `admin:users:write` |

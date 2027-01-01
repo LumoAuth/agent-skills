@@ -252,7 +252,7 @@ if (budget.exhausted) {
 When a limit is reached, the next call that counts gets HTTP `429` until the window resets. Set
 the limits in step 3 of the portal wizard or with `budgetPolicy` in the Admin API, for example
 `{"budgetPolicy": {"max_api_calls_per_hour": 500, "max_tokens_per_day": 100000, "max_cost_per_month_usd": 50}}`.
-Budgets depend on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix).
+Budgets are part of every plan.
 Read [references/capabilities-and-budgets.md](references/capabilities-and-budgets.md) for every
 budget key, the UserInfo fields and the report rules.
 

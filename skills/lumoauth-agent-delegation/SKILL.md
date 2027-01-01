@@ -91,8 +91,7 @@ Requirements that an admin must meet:
    delegated token with `documents:read`. No overlap gives `invalid_scope`.
 
 Both tokens are secrets. The exchange runs on a server. Never send the agent's token or its secret
-to a browser, and never log any of the three tokens. Delegation depends on the organization's plan
-(see https://docs.lumoauth.dev/pricing-matrix).
+to a browser, and never log any of the three tokens. Delegation is part of every plan.
 
 ## Steps
 

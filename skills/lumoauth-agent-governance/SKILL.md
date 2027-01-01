@@ -50,7 +50,7 @@ Use another skill when:
 
 Ask the user for a value that you cannot find. Every command in this skill that changes or deletes something must be shown to the user before it runs. Suspending the wrong agent stops a production workload; revoking is permanent.
 
-Availability of the risk level, conditional access, shared signals, the Agent activity dashboard, trace integrations and AI gateways depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix).
+The Agent activity dashboard, trace integrations and AI gateway keys are part of every plan. Availability of the risk level, conditional access and shared signals depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix).
 
 ## Steps
 

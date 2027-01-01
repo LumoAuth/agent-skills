@@ -54,7 +54,7 @@ Check these conditions with the user. Each one is a common cause of failure:
 2. For push approval and agent CIBA, the approver has enrolled the Lumo Authenticator app (the LumoAuth mobile app): **My account → Sign-in & security → Add a sign-in method → LumoAuth app**.
 3. For JIT permissions, at least one user who is not the agent's owner holds the `jit.approve` permission. The owner of an agent can never review that agent's requests.
 
-Availability of JIT permissions, approval channels and CIBA depends on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix).
+JIT permissions and approval channels are part of every plan. The number of requests that can wait for a person in a month, and the availability of CIBA, depend on the organization's plan (see https://docs.lumoauth.dev/pricing-matrix).
 
 ## Steps
 

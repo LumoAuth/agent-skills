@@ -1,6 +1,6 @@
 # `lumo`: organization, settings, audit logs and developer commands
 
-Command tables for `org`, `settings`, `logs`, `dev`, `tunnel`, `init`, `migrate`, `api`,
+Command tables for `org`, `settings`, `logs`, `sandbox`, `tunnel`, `init`, `migrate`, `api`,
 `completion`, `upgrade` and `version`. `config` and `profile` are in
 `auth-and-output.md`. Add `-o json` to every command whose output you parse. Show the user
 each command in a "changes" row before you run it.
@@ -88,34 +88,41 @@ lumo logs export --from 2026-10-01T00:00:00Z --to 2026-10-31T23:59:59Z --export-
 An export can hold personal data. Write it to the location that the user names. For log
 streaming to a SIEM and for retention, use `lumoauth-audit-compliance`.
 
-## `dev`: sandbox organizations
+## `sandbox`: sandbox organizations
 
 A sandbox is a separate, isolated organization with its own slug, users, clients and
-webhooks. It is deleted after its time to live. Availability depends on the organization's
-plan (see https://docs.lumoauth.dev/pricing-matrix); without the feature, `lumo dev start`
-answers `403 feature_not_in_plan`, and `list` and `stop` still work.
+webhooks, for a branch preview or a pull request environment. It is deleted after its time to
+live. Availability depends on the organization's plan (see
+https://docs.lumoauth.dev/pricing-matrix); without the feature, `lumo sandbox start` answers
+`403 feature_not_in_plan`, and `list` and `stop` still work. `lumo dev` is another name of the
+group and takes the same sub-commands and flags. When `lumo sandbox --help` answers
+`unknown command`, the installed release has the group under `lumo dev` only.
 
 | Command | Changes | Flags and notes |
 |---|---|---|
-| `lumo dev start` | yes | `--name <suffix>` (becomes part of the slug), `--ttl-hours <hours>` (default 24, at most 168) |
-| `lumo dev list` (alias `ls`) | no | The caller's active sandboxes |
-| `lumo dev stop <slug>` | yes | Deletes the sandbox. Only the user who created it can stop it; any other case answers 404 |
+| `lumo sandbox start` | yes | `--name <suffix>` (becomes part of the slug), `--ttl-hours <hours>` (default 24, at most 168). Saves the API key of the sandbox as a profile |
+| `lumo sandbox list` (alias `ls`) | no | The caller's active sandboxes |
+| `lumo sandbox stop <slug>` | yes | Deletes the sandbox and removes its saved profile. Only the user who created it can stop it; any other case answers 404 |
 
 ```bash
-SLUG=$(lumo dev start --name pr-1234 -o json | jq -r '.data.slug')
-lumo dev list -o json
-lumo dev stop "$SLUG"
+lumo sandbox start --name pr-1234 -o json | jq -r '.data.slug' > sandbox-slug.txt
+lumo --org "$(cat sandbox-slug.txt)" users create --email dev@example.com -o json
+lumo sandbox list -o json
+lumo sandbox stop "$(cat sandbox-slug.txt)"
 ```
 
-The sandbox is another organization. Address it with `--org "$SLUG"` or `LUMOAUTH_ORG_ID`. A login
-token is sent only to the organization that it was issued for, and an API key works only in
-its own organization. To run commands in the sandbox, the user signs in to it under its own
-profile:
+A new sandbox holds an administrator role, a signing key, a Starter App client and one API key
+that can administer it. It holds no user who can sign in. `lumo sandbox start` saves that key
+as a profile named after the sandbox in `~/.lumoauth/credentials.yaml`, so every command works
+with `--org <sandbox-slug>`. The caller's own login or API key does not reach into the sandbox,
+and the sandbox key reaches nothing outside it.
 
-```bash
-lumo login --profile sandbox --org "$SLUG" --base-url https://app.lumoauth.dev
-lumo users list --profile sandbox -o json
-```
+With `-o json` the answer of `lumo sandbox start` holds the key once, in `data.api_key`. Read
+only `data.slug` from it, as the example does, and never print the whole answer into the
+conversation or a log. The key ends with the sandbox.
+
+`lumo sandbox` is not the tool for a first try on the user's own computer. `npx lumoauth dev`
+does that with a demo MCP server and needs no sandbox: use `lumoauth-getting-started`.
 
 ## `tunnel`: forward webhook events to a local URL
 
@@ -148,26 +155,35 @@ Use the `lumoauth-webhooks` skill for a receiver that handles both.
 ## `init`: scaffold a starter project
 
 ```bash
+lumo init --framework mcp-ts --dir ./invoices-mcp --org acme-corp
 lumo init --framework next --dir ./my-app --org acme-corp --client-id <client-id>
 ```
 
 | Flag | Purpose |
 |---|---|
-| `--framework <name>` | Required. `agent`, `next`, `express`, `fastapi` or `go` |
+| `--framework <name>` | `next-agent`, `mcp-ts`, `mcp-python`, `agent`, `next`, `express`, `fastapi` or `go`. Always pass it: without a terminal the command stops with `--framework is required` |
 | `--dir <path>` | Target directory, created when missing. Default: the current directory |
 | `--org <slug>` | Organization slug for the environment file. Default: the active profile's organization |
-| `--client-id <id>` | OAuth client ID for the environment file |
+| `--client-id <id>` | OAuth client ID for the environment file of a sign-in starter. Without it, the command reads the ID of the organization's Starter App when the credential can read applications |
 | `--force` | Overwrites existing files. Without it, existing files are skipped |
 
 | Framework | Starter | Environment file | Next step that the command prints |
 |---|---|---|---|
+| `next-agent` | Next.js agent in TypeScript: people sign in, the agent asks LumoAuth before it acts and asks a person for a risky action | `.env.local` | `npm install`, then `npx lumoauth init` (it registers the agent; a person approves it in the browser), then `npm run dev` |
+| `mcp-ts` | MCP server in TypeScript (Express and the MCP TypeScript SDK) that checks each token and each tool call with LumoAuth | `.env` | `lumo mcp servers create ... --issue-server-key`, set `LUMOAUTH_MCP_SERVER_ID` and `LUMOAUTH_MCP_SERVER_KEY`, `npm install && npm run dev`, then `lumo mcp doctor http://localhost:3000/mcp` |
+| `mcp-python` | MCP server in Python (FastMCP) that checks each token and each tool call with LumoAuth | `.env` | The same steps with a virtual environment, `.venv/bin/python invoices_server.py` and `lumo mcp doctor http://localhost:8000/mcp` |
 | `next` | Next.js (App Router) with `@lumoauth/nextjs` | `.env.local` | `npm install && npm run dev` |
 | `express` | Express with `@lumoauth/express` | `.env` | `npm install && npm start` |
 | `fastapi` | FastAPI with the `lumoauth` Python package | `.env` | `pip install -r requirements.txt`, then `uvicorn main:app --reload --port 3000` |
 | `go` | Go (chi router) with `github.com/lumoauth/lumo-auth-go/v2` | `.env` | `go mod tidy && go run .` |
 | `agent` | Python agent with no stored secret | `.env` | `lumo agents enroll`, then `pip install -r requirements.txt` and `python agent.py` |
 
-The command writes files only; it changes nothing in the organization. The environment file
+The command writes files only; it changes nothing in the organization. The starters
+`next-agent`, `mcp-ts` and `mcp-python` are copies of the folders `nextjs-agent`,
+`typescript-mcp-server` and `fastmcp-server` at https://examples.lumoauth.dev/starters/. They
+need no client ID, and their `README.md` names the steps that remain. The `lumo mcp servers
+create` command that the two MCP starters print changes the organization: show it to the user
+first. For the other starters, the environment file
 holds the organization slug, the base URL of the active profile (US when no profile exists)
 and the client ID. The `express`, `fastapi` and `go` starters also get a generated
 `SESSION_SECRET` and an empty `LUMOAUTH_CLIENT_SECRET` line that the user fills in. Without
@@ -175,9 +191,37 @@ and the client ID. The `express`, `fastapi` and `go` starters also get a generat
 generated `.gitignore` is part of the starter; do not commit the environment file.
 
 For which starter fits and what to do next, use `lumoauth-getting-started` and the
-framework skill (`lumoauth-nextjs`, `lumoauth-express`, `lumoauth-fastapi`, `lumoauth-go`).
+framework skill (`lumoauth-nextjs`, `lumoauth-express`, `lumoauth-fastapi`, `lumoauth-go`,
+`lumoauth-mcp-server`).
 
-## `migrate`: import users from another identity provider
+## `migrate`: assess an export, or import users
+
+### `migrate assess`: what an export holds
+
+```bash
+lumo migrate assess --from auth0 --file users.json -o json
+lumo migrate assess --from clerk --file clerk-users.json -o json
+```
+
+`lumo migrate assess` reads a user export of Auth0 or Clerk and reports what it holds. It
+needs no LumoAuth account and no sign-in. It sends no request and writes no file. The report
+holds counts only: no name, no email address and no identifier of a person. Both flags are
+required.
+
+| `--from` | File |
+|---|---|
+| `auth0` | The JSON file of a bulk user export (one user per line, a JSON array, or the `.gz` file as Auth0 delivers it). The field `identities` says how users sign in. The CSV format is not read |
+| `clerk` | The CSV of the Dashboard's user export, `export.json` of `clerk migrate export clerk`, or the answer of the Backend API's `GET /v1/users` saved as a JSON array. Only the last one says how users sign in |
+
+The JSON report holds `users`, `sign_in`, `second_factor`, `roles`, `organizations`,
+`metadata_keys`, `password_hashes`, `can_move`, `cannot_move` and `ways_forward`. Password
+hashes cannot be imported. `ways_forward` holds two entries. `keep_identity_provider`: people
+keep signing in with the provider, and LumoAuth accepts its tokens as proof of the user that an
+agent acts for (`lumo agents identity-providers add`, see
+`apps-agents-webhooks-commands.md`). `move_users`: the users move to LumoAuth. Show the user
+both, and let the user choose.
+
+### `migrate auth0`: import users
 
 `lumo migrate auth0` is the only importer.
 
